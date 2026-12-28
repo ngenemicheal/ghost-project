@@ -1,8 +1,9 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { EditorShell } from "@/components/editor/editor-shell";
+import { getCurrentUserEmail } from "@/lib/current-user";
 import { listProjects, listSharedProjects } from "@/lib/projects";
 import type { ProjectSummary } from "@/types/project";
 
@@ -16,8 +17,7 @@ async function EditorHomeData() {
     redirect("/sign-in");
   }
 
-  const user = await currentUser();
-  const email = user?.primaryEmailAddress?.emailAddress;
+  const email = await getCurrentUserEmail();
 
   const [owned, shared] = await Promise.all([
     listProjects(userId),
