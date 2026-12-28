@@ -1,5 +1,6 @@
 import { SignIn } from "@clerk/nextjs";
 import { FileText, Sparkles, Users } from "lucide-react";
+import { Suspense } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 
@@ -28,7 +29,9 @@ export default function SignInPage() {
       description="Pick up where you left off — your canvases, specs, and teammates are waiting."
       features={features}
     >
-      <SignIn />
+      <Suspense>
+        <SignIn />
+      </Suspense>
     </AuthShell>
   );
 }
