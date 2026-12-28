@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Project Dialogs (04 Project Dialogs)
+- Prisma Setup (05 Prisma)
 
 ## Current Goal
 
-- 04 Project Dialogs (`context/feature-specs/04-project-dialogs.md`) — implemented; pending manual verification in browser. 03 Auth still pending manual sign-in verification.
+- 05 Prisma (`context/feature-specs/05-prisma.md`) — implemented: `Project` and `ProjectCollaborator` models in the contract, `lib/prisma.ts` cached singleton, first migration applied. 04 Project Dialogs and 03 Auth still pending manual browser verification.
 
 ## Completed
 
@@ -18,6 +18,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 03 Auth: installed `@clerk/ui`; `ClerkProvider` (Clerk `dark` theme + CSS-variable overrides in `lib/clerk-appearance.ts`) wraps root layout inside `<Suspense>` (Cache Components); `proxy.ts` protects all routes except sign-in/sign-up paths; `app/(auth)/` two-panel sign-in/sign-up pages; `/` redirects by auth state; `UserButton` in editor navbar; minimal `/editor` page (`editor-shell.tsx`) mounts navbar + sidebar. Typecheck, lint and build pass.
 - 04 Project Dialogs: `/editor` home (`editor-home.tsx`: heading, description, New Project button, no cards); `hooks/use-project-dialogs.ts` owns mock project list, dialog/form/loading state; `project-dialogs.tsx` renders Create (live slug preview via `lib/slug.ts`), Rename (prefilled, autofocus, Enter submits) and Delete (destructive confirm) dialogs; sidebar lists mock projects (`lib/mock-projects.ts`) with rename/delete actions for owned projects only, wired to dialogs, plus mobile backdrop scrim that closes on tap. No API calls or persistence (in-memory state only). Typecheck and lint pass.
 - Security/maintenance: upgraded Next.js `16.4.0` → `16.5.3` (and `eslint-config-next` to match) to resolve a published advisory; `npm audit --omit=dev` reports 0 vulnerabilities. Set `experimental.agentUpgrade: "security"` in `next.config.ts` (Next.js's default upgrade policy). Pinned `turbopack.root` to the project so a lockfile above the repository is no longer mistaken for the workspace root (removes the build warning). Committed the Next.js-managed blocks in `AGENTS.md` (`agentRules`, `agentUpgrade`, `agentFeedback`). Lint and build pass.
+- 05 Prisma: adapted the classic Prisma spec to the **Prisma 8** contract-first stack actually installed (`@prisma/orm-postgres`). Data contract at `app/generated/contract.prisma` (PSL, `// use prisma-8`) now defines `Project` (`ownerId` Clerk id, `name`, `description?`, `status` `ProjectStatus` `DRAFT`/`ARCHIVED` default `DRAFT`, `canvasJsonPath?`, `createdAt`/`updatedAt`; `@@index([ownerId])`, `@@index([createdAt])`) and `ProjectCollaborator` (`project` relation `onDelete: Cascade`, `email`, `createdAt`; `@@unique([projectId, email])`, `@@index([email])`, `@@index([projectId, createdAt])`), replacing the demo `User`/`Post`. Emitted `contract.json` + `contract.d.ts`; `lib/prisma.ts` is a `globalThis`-cached `postgres()` singleton; first migration `migrations/app/20261228T1032_init_project_models` applied (10 operations). ESLint now ignores generated contract types, migration packages, and synced agent-skill dirs. Typecheck, lint and build pass.
 
 ## In Progress
 
