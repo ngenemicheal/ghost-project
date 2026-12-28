@@ -6,11 +6,20 @@ import { EditorHome } from "@/components/editor/editor-home";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
-import { useProjectDialogs } from "@/hooks/use-project-dialogs";
+import { useProjectActions } from "@/hooks/use-project-actions";
+import type { ProjectSummary } from "@/types/project";
 
-export function EditorShell() {
+interface EditorShellProps {
+  ownedProjects: ProjectSummary[];
+  sharedProjects: ProjectSummary[];
+}
+
+export function EditorShell({
+  ownedProjects,
+  sharedProjects,
+}: EditorShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const projectDialogs = useProjectDialogs();
+  const projectActions = useProjectActions();
 
   return (
     <div className="relative flex h-screen flex-col bg-base">
@@ -18,16 +27,17 @@ export function EditorShell() {
         isSidebarOpen={isSidebarOpen}
         onToggleSidebar={() => setIsSidebarOpen((open) => !open)}
       />
-      <EditorHome onNewProject={projectDialogs.openCreate} />
+      <EditorHome onNewProject={projectActions.openCreate} />
       <ProjectSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
-        projects={projectDialogs.projects}
-        onCreate={projectDialogs.openCreate}
-        onRename={projectDialogs.openRename}
-        onDelete={projectDialogs.openDelete}
+        ownedProjects={ownedProjects}
+        sharedProjects={sharedProjects}
+        onCreate={projectActions.openCreate}
+        onRename={projectActions.openRename}
+        onDelete={projectActions.openDelete}
       />
-      <ProjectDialogs state={projectDialogs} />
+      <ProjectDialogs state={projectActions} />
     </div>
   );
 }
