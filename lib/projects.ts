@@ -15,6 +15,14 @@ export function listProjects(ownerId: string) {
     .all();
 }
 
+export function listSharedProjects(email: string) {
+  return db.orm.public.Project.where((project) =>
+    project.collaborators.some((collaborator) => collaborator.email.eq(email)),
+  )
+    .orderBy((project) => project.createdAt.desc())
+    .all();
+}
+
 export function createProject(ownerId: string, name: string) {
   return db.orm.public.Project.create({ ownerId, name });
 }

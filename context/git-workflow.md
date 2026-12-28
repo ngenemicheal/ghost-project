@@ -38,7 +38,7 @@ Reference this file instead of restating the steps: *"follow the git workflow in
    aligned:
    ```bash
    git checkout dev
-   git merge --no-ff main
+   git merge --ff-only main
    git push origin dev
    ```
 
