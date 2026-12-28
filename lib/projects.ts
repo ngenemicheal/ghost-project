@@ -1,0 +1,32 @@
+import { db } from "@/lib/prisma";
+
+export const DEFAULT_PROJECT_NAME = "Untitled Project";
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_PATTERN.test(value);
+}
+
+export function listProjects(ownerId: string) {
+  return db.orm.public.Project.where({ ownerId })
+    .orderBy((project) => project.createdAt.desc())
+    .all();
+}
+
+export function createProject(ownerId: string, name: string) {
+  return db.orm.public.Project.create({ ownerId, name });
+}
+
+export function findProjectById(id: string) {
+  return db.orm.public.Project.first({ id });
+}
+
+export function updateProjectName(id: string, name: string) {
+  return db.orm.public.Project.where({ id }).updateFirst({ name });
+}
+
+export function deleteProjectById(id: string) {
+  return db.orm.public.Project.where({ id }).deleteFirst();
+}
