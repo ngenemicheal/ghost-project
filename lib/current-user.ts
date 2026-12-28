@@ -1,26 +1,16 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { cache } from "react";
+import { auth } from "@clerk/nextjs/server";
 
 /**
- * Resolves the signed-in user's primary email address.
+ * Resolves the signed-in user's primary email address from the session token.
  *
- * `currentUser()` performs a Clerk Backend API request that can fail
- * independently of the session. That failure must not break a render, so it is
- * caught and surfaced as `undefined` — callers should treat a missing email as
- * "no shared projects" rather than an error. Memoized with `cache()` so the
- * request happens at most once per render.
+ * The email is exposed as a custom `primaryEmail` session claim (Clerk
+ * Dashboard → Sessions → Customize session token), so this reads the locally
+ * verified token instead of making a Backend API request. That keeps the render
+ * working even when the Backend API is unreachable or rate-limited. A missing
+ * claim resolves to `undefined` — callers should treat that as "no shared
+ * projects" rather than an error.
  */
-export const getCurrentUserEmail = cache(
-  async (): Promise<string | undefined> => {
-    try {
-      const user = await currentUser();
-      return user?.primaryEmailAddress?.emailAddress ?? undefined;
-    } catch (error) {
-      console.error(
-        "Failed to load the Clerk user; shared projects are unavailable.",
-        error,
-      );
-      return undefined;
-    }
-  },
-);
+export async function getCurrentUserEmail(): Promise<string | undefined> {
+  const { sessionClaims } = await auth();
+  return sessionClaims?.primaryEmail ?? undefined;
+}

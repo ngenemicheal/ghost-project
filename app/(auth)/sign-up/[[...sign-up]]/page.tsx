@@ -1,5 +1,6 @@
 import { SignUp } from "@clerk/nextjs";
 import { Boxes, Rocket, Share2 } from "lucide-react";
+import { Suspense } from "react";
 
 import { AuthShell } from "@/components/auth/auth-shell";
 
@@ -28,7 +29,9 @@ export default function SignUpPage() {
       description="Start designing systems on an infinite canvas and let AI write the spec."
       features={features}
     >
-      <SignUp />
+      <Suspense>
+        <SignUp />
+      </Suspense>
     </AuthShell>
   );
 }
