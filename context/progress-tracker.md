@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Auth (03 Auth)
+- Project Dialogs (04 Project Dialogs)
 
 ## Current Goal
 
-- 03 Auth: Clerk wiring (`context/feature-specs/03-auth.md`) — implemented; pending manual sign-in verification.
+- 04 Project Dialogs (`context/feature-specs/04-project-dialogs.md`) — implemented; pending manual verification in browser. 03 Auth still pending manual sign-in verification.
 
 ## Completed
 
@@ -16,6 +16,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Removed create-next-app boilerplate: `globals.css` reduced to `@import "tailwindcss";`, default SVGs removed from `public/`, `page.tsx` replaced with a centered "Ghost Project" placeholder.
 - 02 Editor: `components/editor/editor-navbar.tsx` (fixed-height navbar, sidebar toggle with PanelLeftOpen/Close), `project-sidebar.tsx` (floating overlay, slide-in, My Projects/Shared tabs with empty states, New Project button), `editor-dialog.tsx` (token-styled dialog pattern with title/description/footer; no concrete dialogs). Not yet mounted in a page. Typecheck and lint pass.
 - 03 Auth: installed `@clerk/ui`; `ClerkProvider` (Clerk `dark` theme + CSS-variable overrides in `lib/clerk-appearance.ts`) wraps root layout inside `<Suspense>` (Cache Components); `proxy.ts` protects all routes except sign-in/sign-up paths; `app/(auth)/` two-panel sign-in/sign-up pages; `/` redirects by auth state; `UserButton` in editor navbar; minimal `/editor` page (`editor-shell.tsx`) mounts navbar + sidebar. Typecheck, lint and build pass.
+- 04 Project Dialogs: `/editor` home (`editor-home.tsx`: heading, description, New Project button, no cards); `hooks/use-project-dialogs.ts` owns mock project list, dialog/form/loading state; `project-dialogs.tsx` renders Create (live slug preview via `lib/slug.ts`), Rename (prefilled, autofocus, Enter submits) and Delete (destructive confirm) dialogs; sidebar lists mock projects (`lib/mock-projects.ts`) with rename/delete actions for owned projects only, wired to dialogs, plus mobile backdrop scrim that closes on tap. No API calls or persistence (in-memory state only). Typecheck and lint pass.
 
 ## In Progress
 
