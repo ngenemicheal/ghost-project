@@ -12,6 +12,14 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated Prisma contract types and migration packages:
+    "app/generated/contract.d.ts",
+    "migrations/**",
+    // Agent skills synced by `prisma skills sync`:
+    ".agents/**",
+    ".claude/**",
+    ".cursor/**",
+    ".devin/**",
   ]),
 ]);
 
