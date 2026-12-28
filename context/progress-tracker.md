@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Project APIs (06 Project APIs)
+- Wire Editor Home (07 Wire Editor Home)
 
 ## Current Goal
 
-- 06 Project APIs (`context/feature-specs/06-project-apis.md`) — implemented: REST endpoints for listing, creating, renaming and deleting projects, backed by Prisma and guarded by Clerk auth plus owner checks. Backend only; not wired to the UI. 04 Project Dialogs and 03 Auth still pending manual browser verification.
+- 07 Wire Editor Home (`context/feature-specs/07-wire-editor-home.md`) — implemented: `/editor` is a server component that fetches owned and shared projects server-side and passes both lists into the sidebar; a new project-actions hook (`hooks/use-project-actions.ts`) drives create / rename / delete against the project API with navigation and refresh. The room ID equals the project UUID (per decision); the create dialog shows a name-based room-ID preview. 04 Project Dialogs and 03 Auth still pending manual browser verification.
 
 ## Completed
 
@@ -20,6 +20,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Security/maintenance: upgraded Next.js `16.4.0` → `16.5.3` (and `eslint-config-next` to match) to resolve a published advisory; `npm audit --omit=dev` reports 0 vulnerabilities. Set `experimental.agentUpgrade: "security"` in `next.config.ts` (Next.js's default upgrade policy). Pinned `turbopack.root` to the project so a lockfile above the repository is no longer mistaken for the workspace root (removes the build warning). Committed the Next.js-managed blocks in `AGENTS.md` (`agentRules`, `agentUpgrade`, `agentFeedback`). Lint and build pass.
 - 05 Prisma: adapted the classic Prisma spec to the **Prisma 8** contract-first stack actually installed (`@prisma/orm-postgres`). Data contract at `app/generated/contract.prisma` (PSL, `// use prisma-8`) now defines `Project` (`ownerId` Clerk id, `name`, `description?`, `status` `ProjectStatus` `DRAFT`/`ARCHIVED` default `DRAFT`, `canvasJsonPath?`, `createdAt`/`updatedAt`; `@@index([ownerId])`, `@@index([createdAt])`) and `ProjectCollaborator` (`project` relation `onDelete: Cascade`, `email`, `createdAt`; `@@unique([projectId, email])`, `@@index([email])`, `@@index([projectId, createdAt])`), replacing the demo `User`/`Post`. Emitted `contract.json` + `contract.d.ts`; `lib/prisma.ts` is a `globalThis`-cached `postgres()` singleton; first migration `migrations/app/20261228T1032_init_project_models` applied (10 operations). ESLint now ignores generated contract types, migration packages, and synced agent-skill dirs. Typecheck, lint and build pass.
 - 06 Project APIs: added `lib/projects.ts` (project data-access over the Prisma contract), `app/api/projects/route.ts` (`GET` lists the current user's projects newest-first, `POST` creates one — a missing/blank name defaults to `Untitled Project`) and `app/api/projects/[projectId]/route.ts` (`PATCH` rename, `DELETE`). Handlers use the Clerk `userId` as `ownerId`, return `401` when unauthenticated, `403` for non-owner mutations and `404` for unknown project ids; the schema's `uuid(7)` id strategy is reused (no sequential ids). Backend only — the UI is not wired yet. Typecheck, lint and build pass.
+- 07 Wire Editor Home: `app/editor/page.tsx` is now a server component (session read behind `<Suspense>`) that resolves the Clerk `userId` + primary email, then fetches owned projects (`listProjects`) and shared projects (`listSharedProjects`, matched by collaborator email — new helper in `lib/projects.ts`) and passes both lists to `EditorShell` → `ProjectSidebar`. Replaced the mock hook with `hooks/use-project-actions.ts` (renamed "Use Project Actions"): create posts to `/api/projects` then navigates to `/editor/{id}`, rename patches and refreshes, delete removes and redirects to `/editor` for the active room or refreshes otherwise. Create dialog shows a name-based room-ID preview (slug + short suffix); room ID equals the project UUID. `types/project.ts` holds the shared `ProjectSummary`; mock data (`lib/mock-projects.ts`) removed. Bundled the `context/git-workflow.md` step-6 fix (`git merge --ff-only main`). Typecheck, lint and build pass.
 
 ## In Progress
 
@@ -27,7 +28,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 07 Wire Editor Home (`context/feature-specs/07-wire-editor-home.md`) — wire the mock editor home/sidebar to these project API routes.
+- 08 Editor Workspace Shell (`context/feature-specs/08-editor-workspace-shell.md`) — build the `/editor/[roomId]` workspace shell with server-side access checks so created projects have a destination (the create flow already navigates to `/editor/{id}`).
 
 ## Open Questions
 

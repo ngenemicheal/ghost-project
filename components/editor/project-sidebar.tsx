@@ -5,16 +5,17 @@ import { Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { Project } from "@/lib/mock-projects";
+import type { ProjectSummary } from "@/types/project";
 import { cn } from "@/lib/utils";
 
 interface ProjectSidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  projects: Project[];
+  ownedProjects: ProjectSummary[];
+  sharedProjects: ProjectSummary[];
   onCreate: () => void;
-  onRename: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  onRename: (project: ProjectSummary) => void;
+  onDelete: (project: ProjectSummary) => void;
 }
 
 interface EmptyStateProps {
@@ -26,15 +27,17 @@ function EmptyState({ message }: EmptyStateProps) {
 }
 
 interface ProjectListProps {
-  projects: Project[];
+  projects: ProjectSummary[];
   emptyMessage: string;
-  onRename: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  canManage: boolean;
+  onRename: (project: ProjectSummary) => void;
+  onDelete: (project: ProjectSummary) => void;
 }
 
 function ProjectList({
   projects,
   emptyMessage,
+  canManage,
   onRename,
   onDelete,
 }: ProjectListProps) {
@@ -52,6 +55,7 @@ function ProjectList({
           <ProjectItem
             key={project.id}
             project={project}
+            canManage={canManage}
             onRename={onRename}
             onDelete={onDelete}
           />
@@ -62,16 +66,22 @@ function ProjectList({
 }
 
 interface ProjectItemProps {
-  project: Project;
-  onRename: (project: Project) => void;
-  onDelete: (project: Project) => void;
+  project: ProjectSummary;
+  canManage: boolean;
+  onRename: (project: ProjectSummary) => void;
+  onDelete: (project: ProjectSummary) => void;
 }
 
-function ProjectItem({ project, onRename, onDelete }: ProjectItemProps) {
+function ProjectItem({
+  project,
+  canManage,
+  onRename,
+  onDelete,
+}: ProjectItemProps) {
   return (
     <li className="group flex items-center justify-between gap-2 rounded-xl px-3 py-2 hover:bg-subtle">
       <span className="truncate text-sm text-copy-primary">{project.name}</span>
-      {project.isOwner ? (
+      {canManage ? (
         <div className="flex shrink-0 items-center gap-1">
           <Button
             variant="ghost"
@@ -100,14 +110,12 @@ function ProjectItem({ project, onRename, onDelete }: ProjectItemProps) {
 export function ProjectSidebar({
   isOpen,
   onClose,
-  projects,
+  ownedProjects,
+  sharedProjects,
   onCreate,
   onRename,
   onDelete,
 }: ProjectSidebarProps) {
-  const owned = projects.filter((p) => p.isOwner);
-  const shared = projects.filter((p) => !p.isOwner);
-
   return (
     <>
       {isOpen ? (
@@ -162,8 +170,9 @@ export function ProjectSidebar({
             className="data-[state=active]:flex data-[state=active]:flex-col"
           >
             <ProjectList
-              projects={owned}
+              projects={ownedProjects}
               emptyMessage="No projects yet."
+              canManage
               onRename={onRename}
               onDelete={onDelete}
             />
@@ -173,8 +182,9 @@ export function ProjectSidebar({
             className="data-[state=active]:flex data-[state=active]:flex-col"
           >
             <ProjectList
-              projects={shared}
+              projects={sharedProjects}
               emptyMessage="No shared projects yet."
+              canManage={false}
               onRename={onRename}
               onDelete={onDelete}
             />

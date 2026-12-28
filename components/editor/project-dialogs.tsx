@@ -5,9 +5,9 @@ import type { FormEvent } from "react";
 import { EditorDialog } from "@/components/editor/editor-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { useProjectDialogs } from "@/hooks/use-project-dialogs";
+import type { useProjectActions } from "@/hooks/use-project-actions";
 
-type ProjectDialogsState = ReturnType<typeof useProjectDialogs>;
+type ProjectDialogsState = ReturnType<typeof useProjectActions>;
 
 interface ProjectDialogsProps {
   state: ProjectDialogsState;
@@ -16,7 +16,7 @@ interface ProjectDialogsProps {
 const FORM_ID = "project-name-form";
 
 export function ProjectDialogs({ state }: ProjectDialogsProps) {
-  const { dialog, name, setName, slug, isLoading, canSubmit, close, submit } =
+  const { dialog, name, setName, roomIdPreview, isLoading, canSubmit, close, submit } =
     state;
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -49,9 +49,9 @@ export function ProjectDialogs({ state }: ProjectDialogsProps) {
       />
       {dialog.type === "create" ? (
         <p className="text-xs text-copy-muted">
-          Slug:{" "}
+          Room ID:{" "}
           <span className="font-mono text-copy-secondary">
-            {slug || "your-project-slug"}
+            {roomIdPreview || "your-project-room"}
           </span>
         </p>
       ) : null}
