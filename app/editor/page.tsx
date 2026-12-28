@@ -1,4 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -12,6 +13,13 @@ function toSummaries(projects: { id: string; name: string }[]): ProjectSummary[]
 }
 
 async function EditorHomeData() {
+  // This subtree reads per-user data at request time. With `partialPrefetching`,
+  // `auth()` (headers) can resolve during runtime prerendering, and the following
+  // Prisma query calls `crypto.randomUUID()` internally — Next.js flags that as an
+  // unstable value during prerender ("blocking-prerender-crypto"). `io()` suspends
+  // prerendering so everything below runs only on a real request.
+  await io();
+
   const { userId } = await auth();
   if (!userId) {
     redirect("/sign-in");
