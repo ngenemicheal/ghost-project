@@ -5,6 +5,39 @@ export interface ClerkUserProfile {
   imageUrl: string | null;
 }
 
+export interface ClerkUserIdentity extends ClerkUserProfile {
+  /** Primary email address, or `null` when Clerk returns no address. */
+  email: string | null;
+}
+
+/**
+ * Looks up a single Clerk user by id, used to enrich the project owner (stored
+ * as a Clerk id, not an email) for the share dialog. Returns `null` when the
+ * Backend API is unreachable or the id is unknown so callers degrade instead of
+ * failing.
+ */
+export async function lookupUserById(
+  userId: string,
+): Promise<ClerkUserIdentity | null> {
+  try {
+    const client = await clerkClient();
+    const user = await client.users.getUser(userId);
+    const primary =
+      user.emailAddresses.find(
+        (address) => address.id === user.primaryEmailAddressId,
+      ) ?? user.emailAddresses[0];
+
+    return {
+      name: user.fullName ?? user.username ?? null,
+      imageUrl: user.imageUrl ?? null,
+      email: primary?.emailAddress ?? null,
+    };
+  } catch {
+    // Backend API unavailable — fall back to a name-less owner row.
+    return null;
+  }
+}
+
 /**
  * Looks up Clerk users for a set of collaborator emails so their display name
  * and avatar can be shown in the share dialog.

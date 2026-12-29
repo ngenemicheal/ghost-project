@@ -1,4 +1,4 @@
-import { lookupUsersByEmail } from "@/lib/collaborator-users";
+import { lookupUserById, lookupUsersByEmail } from "@/lib/collaborator-users";
 import { checkProjectAccess, getCurrentIdentity } from "@/lib/project-access";
 import {
   addProjectCollaborator,
@@ -39,8 +39,25 @@ async function enrichCollaborators(
       email: collaborator.email,
       name: profile?.name ?? null,
       imageUrl: profile?.imageUrl ?? null,
+      role: "collaborator",
     };
   });
+}
+
+/**
+ * Builds the owner entry shown alongside collaborators in the share dialog.
+ * Owners are stored as a Clerk id, so their email/name/avatar come from a
+ * Backend API lookup; a failed lookup degrades to a name-less owner row.
+ */
+async function buildOwnerSummary(ownerId: string): Promise<CollaboratorSummary> {
+  const profile = await lookupUserById(ownerId);
+  return {
+    id: ownerId,
+    email: profile?.email ?? "",
+    name: profile?.name ?? null,
+    imageUrl: profile?.imageUrl ?? null,
+    role: "owner",
+  };
 }
 
 /** Lists collaborators. Readable by the owner and by collaborators alike. */
@@ -60,9 +77,11 @@ export async function GET(
   }
 
   const collaborators = await listProjectCollaborators(projectId);
-  return Response.json({
-    collaborators: await enrichCollaborators(collaborators),
-  });
+  const [owner, enriched] = await Promise.all([
+    buildOwnerSummary(access.project.ownerId),
+    enrichCollaborators(collaborators),
+  ]);
+  return Response.json({ collaborators: [owner, ...enriched] });
 }
 
 /** Invites a collaborator by email. Owner only. */
