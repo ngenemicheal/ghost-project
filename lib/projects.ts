@@ -31,6 +31,10 @@ export function findProjectById(id: string) {
   return db.orm.public.Project.first({ id });
 }
 
+export function findProjectCollaborator(projectId: string, email: string) {
+  return db.orm.public.ProjectCollaborator.first({ projectId, email });
+}
+
 export function updateProjectName(id: string, name: string) {
   return db.orm.public.Project.where({ id }).updateFirst({ name });
 }
