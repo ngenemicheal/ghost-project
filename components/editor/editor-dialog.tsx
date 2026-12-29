@@ -34,7 +34,7 @@ export function EditorDialog({
 }: EditorDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl border border-surface-border bg-surface p-6 text-copy-primary ring-0 sm:max-w-md">
+      <DialogContent className="flex flex-col rounded-3xl border border-surface-border bg-surface p-6 text-copy-primary ring-0 sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-copy-primary">{title}</DialogTitle>
           {description ? (
