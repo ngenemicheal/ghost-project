@@ -7,13 +7,17 @@ import { AiSidebar } from "@/components/editor/ai-sidebar";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
+import { ShareDialog } from "@/components/editor/share-dialog";
 import { Button } from "@/components/ui/button";
 import { useProjectActions } from "@/hooks/use-project-actions";
+import { useShareDialog } from "@/hooks/use-share-dialog";
+import type { ProjectRole } from "@/lib/project-access";
 import type { ProjectSummary } from "@/types/project";
 
 interface WorkspaceShellProps {
   project: ProjectSummary;
   activeRoomId: string;
+  role: ProjectRole;
   ownedProjects: ProjectSummary[];
   sharedProjects: ProjectSummary[];
 }
@@ -28,12 +32,14 @@ interface WorkspaceShellProps {
 export function WorkspaceShell({
   project,
   activeRoomId,
+  role,
   ownedProjects,
   sharedProjects,
 }: WorkspaceShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(true);
   const projectActions = useProjectActions();
+  const share = useShareDialog(project.id);
 
   return (
     <div className="flex h-screen flex-col bg-base">
@@ -53,6 +59,7 @@ export function WorkspaceShell({
             <Button
               variant="ghost"
               size="sm"
+              onClick={share.open}
               aria-label="Share project"
               className="gap-1.5 text-copy-muted hover:bg-subtle hover:text-copy-primary"
             >
@@ -120,6 +127,7 @@ export function WorkspaceShell({
       </div>
 
       <ProjectDialogs state={projectActions} />
+      <ShareDialog state={share} projectId={project.id} role={role} />
     </div>
   );
 }

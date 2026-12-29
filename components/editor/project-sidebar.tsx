@@ -148,6 +148,14 @@ export function ProjectSidebar({
   onRename,
   onDelete,
 }: ProjectSidebarProps) {
+  // Open the tab that matches where the active project came from, so a shared
+  // project lands on "Shared" and an owned one on "My Projects". Keying the
+  // tabs by the active room re-applies this on every project navigation.
+  const defaultTab =
+    activeRoomId && sharedProjects.some((project) => project.id === activeRoomId)
+      ? "shared"
+      : "my-projects";
+
   const content = (
     <>
       <div className="flex h-12 shrink-0 items-center justify-between px-4">
@@ -164,7 +172,8 @@ export function ProjectSidebar({
       </div>
 
       <Tabs
-        defaultValue="my-projects"
+        key={activeRoomId ?? "no-active-project"}
+        defaultValue={defaultTab}
         className="min-h-0 flex-1 flex-col gap-0 px-3"
       >
         <TabsList className="h-9 w-full rounded-xl bg-base p-1">

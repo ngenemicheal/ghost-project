@@ -35,6 +35,26 @@ export function findProjectCollaborator(projectId: string, email: string) {
   return db.orm.public.ProjectCollaborator.first({ projectId, email });
 }
 
+export function listProjectCollaborators(projectId: string) {
+  return db.orm.public.ProjectCollaborator.where({ projectId })
+    .orderBy((collaborator) => collaborator.createdAt.asc())
+    .all();
+}
+
+export function addProjectCollaborator(projectId: string, email: string) {
+  return db.orm.public.ProjectCollaborator.create({ projectId, email });
+}
+
+export function removeProjectCollaborator(
+  projectId: string,
+  collaboratorId: string,
+) {
+  return db.orm.public.ProjectCollaborator.where({
+    id: collaboratorId,
+    projectId,
+  }).deleteFirst();
+}
+
 export function updateProjectName(id: string, name: string) {
   return db.orm.public.Project.where({ id }).updateFirst({ name });
 }
