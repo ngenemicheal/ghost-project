@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Editor Workspace Shell (08 Editor Workspace Shell)
+- Share Dialog (09 Share Dialog)
 
 ## Current Goal
 
-- 08 Editor Workspace Shell (`context/feature-specs/08-editor-workspace-shell.md`) — implemented: `/editor/[roomId]` is a server component that resolves the Clerk identity + project access server-side (redirect to `/sign-in` when signed out, `AccessDenied` for unknown or unauthorized projects), then renders the `WorkspaceShell` client frame with the project name, share / AI-sidebar navbar actions, the floating `ProjectSidebar` (active room highlighted), a centered canvas placeholder, and the AI sidebar placeholder. No canvas logic, Liveblocks, AI, or sharing yet — these follow in 09+. Follow-up fixes applied: sidebar project rows are clickable links, the `UserButton` hydration mismatch is resolved (`<ClerkProvider dynamic>`), and the workspace now uses the docked "bento" layout. 04 Project Dialogs and 03 Auth still pending manual browser verification.
+- 09 Share Dialog (`context/feature-specs/09-share-dialog.md`) — wire the placeholder Share button in the workspace navbar to a dialog that manages project collaborators: owners invite by email, view and remove collaborators, and copy the project link (temporary `Copied!` feedback); collaborators get a read-only list. Collaborator emails are enriched with display name and avatar via the Clerk Backend API, falling back to email-only when no Clerk user matches. Adds collaborator list/invite/remove API logic with server-side ownership enforcement. No local user table.
 
 ## Completed
 
@@ -29,11 +29,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- None.
+- 09 Share Dialog — implementation underway on `feat/share-dialog` (collaborator data access, Clerk enrichment, share dialog UI, navbar wiring).
 
 ## Next Up
 
-- 09 Share Dialog (`context/feature-specs/09-share-dialog.md`) — wire the placeholder share button in the workspace navbar to a share dialog that manages collaborators (invite / list / remove, owner-only) and enriches emails with Clerk user data.
+- 10 Liveblocks Setup (`context/feature-specs/10-liveblocks-setup.md`).
 
 ## Open Questions
 
