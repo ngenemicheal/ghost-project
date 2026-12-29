@@ -69,7 +69,16 @@ export function useShareDialog(projectId: string) {
         return;
       }
       if (!response.ok) {
-        setError("Could not invite that email.");
+        let message = "Could not invite that email.";
+        try {
+          const data = (await response.json()) as { error?: string };
+          if (data.error) {
+            message = data.error;
+          }
+        } catch {
+          // No JSON body — keep the fallback message.
+        }
+        setError(message);
         return;
       }
       const { collaborator } = (await response.json()) as {

@@ -96,6 +96,13 @@ export async function POST(
     );
   }
 
+  if (identity.email && email === identity.email.trim().toLowerCase()) {
+    return Response.json(
+      { error: "You cannot invite yourself." },
+      { status: 400 },
+    );
+  }
+
   if (await findProjectCollaborator(projectId, email)) {
     return Response.json(
       { error: "Already a collaborator" },
