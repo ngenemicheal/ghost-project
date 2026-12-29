@@ -16,7 +16,7 @@ export interface CurrentIdentity {
 
 export interface ProjectAccess {
   role: ProjectRole;
-  project: { id: string; name: string };
+  project: { id: string; name: string; ownerId: string };
 }
 
 /**
@@ -50,7 +50,11 @@ export async function checkProjectAccess(
     return null;
   }
 
-  const summary = { id: project.id, name: project.name };
+  const summary = {
+    id: project.id,
+    name: project.name,
+    ownerId: project.ownerId,
+  };
 
   if (project.ownerId === identity.userId) {
     return { role: "owner", project: summary };
