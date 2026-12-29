@@ -95,10 +95,10 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 
 ## Layout Patterns
 
-- Editor workspace: full-viewport layout — floating sidebar overlay on the left, center canvas, slide-over AI sidebar on the right.
-- Sidebars: floating overlay with dark semi-transparent background and subtle border.
+- Editor workspace: full-viewport "bento" grid — a top navbar over a padded row of three docked, rounded bordered panels: the Projects sidebar (left), the canvas surface (center), and the AI Copilot sidebar (right), separated by small gaps. Both side panels are collapsible from the navbar; when closed the center canvas expands to fill the row. The canvas is the only panel that flexes (`flex-1`); side panels are fixed-width.
+- Editor home (`/editor`): keeps the legacy slide-in drawer for the project list (overlay on small screens).
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
-- Navbar: top bar with dark background and bottom border.
+- Navbar: top bar with no bottom border — it sits on the base background above the padded panel row. The sidebar toggle is a bordered square icon button.
 
 ## Icons
 
