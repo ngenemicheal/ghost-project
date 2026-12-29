@@ -46,6 +46,7 @@ async function WorkspaceData({ params }: WorkspacePageProps) {
     <WorkspaceShell
       project={access.project}
       activeRoomId={roomId}
+      role={access.role}
       ownedProjects={toSummaries(owned)}
       sharedProjects={toSummaries(shared)}
     />
