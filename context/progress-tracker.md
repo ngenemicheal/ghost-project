@@ -42,8 +42,8 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Open Questions
 
-- `.env.local` has no `NEXT_PUBLIC_CLERK_SIGN_IN_URL` / `SIGN_UP_URL`; `proxy.ts` reads them with `/sign-in` and `/sign-up` fallbacks. Add them if custom paths are wanted.
-- `.env.local` has no `LIVEBLOCKS_SECRET_KEY`; `POST /api/liveblocks-auth` and `lib/liveblocks.ts` need it (`sk_dev_...` from the Liveblocks dashboard) to issue tokens. The build passes without it because the client is created lazily.
+- `.env.local` now supplies every value the app reads — Clerk keys and sign-in/up URLs, `DATABASE_URL`, and both Liveblocks keys — so the earlier "missing `LIVEBLOCKS_SECRET_KEY`" question is resolved. `LIVEBLOCKS_PUBLIC_KEY` is not read anywhere yet: the browser authenticates through `POST /api/liveblocks-auth`, so the public-key flow stays unused unless the auth strategy changes.
+- Dev-machine network workaround: this ISP drops TLS to the Cloudflare edges that DNS returns for `api.liveblocks.io` (`104.18.30.84`, `104.18.31.84`), which surfaced as `ConnectTimeoutError` in `POST /api/liveblocks-auth`. Pinned `104.18.0.1 api.liveblocks.io` in `/etc/hosts` and verified the REST API and node SDK both reach Liveblocks. This is an environment fix, not an app requirement — remove the line if the network changes.
 
 ## Architecture Decisions
 
