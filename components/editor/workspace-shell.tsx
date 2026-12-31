@@ -1,9 +1,10 @@
 "use client";
 
-import { Lock, Share2, Sparkles } from "lucide-react";
+import { Share2, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { AiSidebar } from "@/components/editor/ai-sidebar";
+import { CanvasRoom } from "@/components/editor/canvas-wrapper";
 import { EditorNavbar } from "@/components/editor/editor-navbar";
 import { ProjectDialogs } from "@/components/editor/project-dialogs";
 import { ProjectSidebar } from "@/components/editor/project-sidebar";
@@ -24,10 +25,9 @@ interface WorkspaceShellProps {
 
 /**
  * Full-viewport editor workspace laid out as a padded "bento" grid: a top
- * navbar, a docked Projects panel on the left, the canvas surface in the
+ * navbar, a docked Projects panel on the left, the shared canvas surface in the
  * center, and a docked AI Copilot panel on the right. Both side panels are
- * collapsible from the navbar. The canvas itself is added in a later unit —
- * this only frames it.
+ * collapsible from the navbar.
  */
 export function WorkspaceShell({
   project,
@@ -98,27 +98,8 @@ export function WorkspaceShell({
           />
         ) : null}
 
-        <main className="relative flex min-w-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-2xl border border-surface-border bg-surface px-6 text-center">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_40%,var(--accent-primary-dim),transparent_70%)]"
-          />
-          <div className="relative flex flex-col items-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl border border-surface-border bg-elevated">
-              <Lock className="h-6 w-6 text-brand" />
-            </div>
-            <p className="mt-5 text-[0.7rem] font-semibold tracking-[0.3em] text-copy-faint">
-              WORKSPACE SHELL
-            </p>
-            <h1 className="mt-3 max-w-xl text-lg font-semibold text-copy-primary">
-              Canvas and collaboration tooling land here next.
-            </h1>
-            <p className="mt-3 max-w-md text-sm text-copy-muted">
-              This room is ready for the shared architecture canvas, durable AI
-              workflows, and real-time presence. For now, the shell is wired
-              with project context and navigation only.
-            </p>
-          </div>
+        <main className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-surface-border bg-surface">
+          <CanvasRoom roomId={activeRoomId} />
         </main>
 
         {isAiSidebarOpen ? (
