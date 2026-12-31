@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- 10 Liveblocks Setup — implemented on `feat/liveblocks-setup`, pending verification/merge.
+- 11 Base Canvas — implemented on `feat/base-canvas`, pending verification/merge.
 
 ## Current Goal
 
-- 10 Liveblocks Setup (`context/feature-specs/10-liveblocks-setup.md`) — realtime collaboration infrastructure: typed `Presence`/`UserMeta` in `liveblocks.config.ts`, a cached Liveblocks node client and a deterministic user→cursor-color helper in `lib`, and a `POST /api/liveblocks-auth` route that verifies project access before issuing an ID-token session. No room UI yet.
+- 11 Base Canvas (`context/feature-specs/11-base-canvas.md`) — replaces the canvas placeholder with a Liveblocks-backed React Flow canvas: a client room wrapper (`LiveblocksProvider` → `RoomProvider` → error boundary → `ClientSideSuspense`) and a shared React Flow surface driven by `useLiveblocksFlow`. Adds the shared canvas schema in `types/canvas.ts`. No controls, custom node/edge rendering, persistence, or AI yet.
 
 ## Completed
 
@@ -30,6 +30,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - Fix (09 Share Dialog follow-up): (1) **Dialog overflow** — `EditorDialog`'s `DialogContent` is a `grid` whose column grew to the nowrap project-link URL's min-content (~428px vs the 398px content box), so the body overflowed the rounded panel to the right; switched the content to `flex flex-col` so children stretch to the box and `truncate` clamps (verified via a temporary CDP measurement: `scrollWidth` 452 → 446, i.e. no overflow). (2) **Self-invite blocked** — `POST /collaborators` now returns `400 "You cannot invite yourself."` when the invited email matches the owner's `primaryEmail`; `useShareDialog` surfaces the API error message for non-409 failures. (3) **Sidebar default tab** — `ProjectSidebar` now opens the tab matching the active project's origin (`Shared` for a project in `sharedProjects`, `My Projects` otherwise) and keys the `Tabs` by `activeRoomId` so it re-applies on every project navigation. Typecheck, lint and build pass.
 - 09 Share Dialog redesign: rebuilt `components/editor/share-dialog.tsx` to the approved mock — a "Workspace link" card with a "Copy link" button (temporary `Copied!` feedback), an email invite row with a leading `Mail` icon and an inline teal Invite button, and a "People with access" heading with a `{n} total` counter. The list now includes the project owner: `CollaboratorSummary` (`types/collaborator.ts`) gained a `role` (`owner` | `collaborator`) field; the collaborators `GET` route prepends the owner (resolved from the stored Clerk `ownerId` via a new `lookupUserById` in `lib/collaborator-users.ts`) and tags collaborator rows with `role: "collaborator"`; `checkProjectAccess` now surfaces the project `ownerId`. Each row renders an `OWNER` cyan-outline / `COLLABORATOR` muted badge, and the trash control shows only on collaborator rows for owners. Removed the old "Project link" row and the `UserPlus` invite button. Typecheck, lint and build pass.
 - 10 Liveblocks Setup: `liveblocks.config.ts` now types `Presence` (`cursor: { x; y } | null`, `isThinking: boolean`) and `UserMeta` (`id`, `info: { name; avatar; color }`), replacing the empty scaffold. Added `lib/liveblocks.ts` — a lazily-created `@liveblocks/node` client cached on `globalThis` (mirrors `lib/prisma.ts`); the secret is read on first use, so the module stays importable without `LIVEBLOCKS_SECRET_KEY`. Added `lib/user-color.ts` (`colorForUserId`) — hashes a user id into one of eight fixed cursor colors, so the same user always gets the same color. Added `POST /api/liveblocks-auth` (`app/api/liveblocks-auth/route.ts`): requires Clerk auth (`401`), reads the room from the client payload (`{ room }`, `400` when missing), verifies project access via `checkProjectAccess` (`403` when denied), ensures the room exists with `getOrCreateRoom(roomId, { defaultAccesses: ["room:write"] })` (the project id is the room id), then returns an ID-token session from `identifyUser` carrying the user's name/avatar (Clerk lookup via `lookupUserById`, degrading gracefully) and the generated cursor color. Installed `@liveblocks/node` (it was not present, contrary to the spec's assumption that all Liveblocks packages were installed) and documented `LIVEBLOCKS_SECRET_KEY` in `.env.example`. Typecheck, lint and build pass.
+- 11 Base Canvas: added `types/canvas.ts` — the shared canvas schema: `NODE_COLORS` (the eight fill/text pairs from `ui-context.md`), `DEFAULT_NODE_COLOR`, `NODE_SHAPES` (rectangle, diamond, circle, pill, cylinder, hexagon) and the `CanvasNodeData` (`label`, `color`, `shape`), `CanvasNode` (`canvasNode`) and `CanvasEdge` (`canvasEdge`) types. Added `components/editor/canvas-wrapper.tsx` (client room wrapper: `LiveblocksProvider` on `/api/liveblocks-auth` → `RoomProvider` keyed by the project/room id with `initialPresence` `{ cursor: null, isThinking: false }` → a class error boundary for Liveblocks connection failures → `ClientSideSuspense` with a themed loading state) and `components/editor/canvas.tsx` (client React Flow surface: `useLiveblocksFlow({ suspense: true })` from `@liveblocks/react-flow`, wired to `ReactFlow` with loose connections, `fitView`, a dot-pattern `Background` and a themed `MiniMap`; imports `@xyflow/react/dist/style.css`). `WorkspaceShell` now renders the wrapper in the center panel instead of the static placeholder. Typecheck, lint and build pass.
 
 ## In Progress
 
@@ -37,12 +38,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 11 Base Canvas (`context/feature-specs/11-base-canvas.md`).
+- 12 Shape Panel (`context/feature-specs/12-shape-panel.md`).
 
 ## Open Questions
 
-- `.env.local` has no `NEXT_PUBLIC_CLERK_SIGN_IN_URL` / `SIGN_UP_URL`; `proxy.ts` reads them with `/sign-in` and `/sign-up` fallbacks. Add them if custom paths are wanted.
-- `.env.local` has no `LIVEBLOCKS_SECRET_KEY`; `POST /api/liveblocks-auth` and `lib/liveblocks.ts` need it (`sk_dev_...` from the Liveblocks dashboard) to issue tokens. The build passes without it because the client is created lazily.
+- `.env.local` now supplies every value the app reads — Clerk keys and sign-in/up URLs, `DATABASE_URL`, and both Liveblocks keys — so the earlier "missing `LIVEBLOCKS_SECRET_KEY`" question is resolved. `LIVEBLOCKS_PUBLIC_KEY` is not read anywhere yet: the browser authenticates through `POST /api/liveblocks-auth`, so the public-key flow stays unused unless the auth strategy changes.
+- Dev-machine network workaround: this ISP drops TLS to the Cloudflare edges that DNS returns for `api.liveblocks.io` (`104.18.30.84`, `104.18.31.84`), which surfaced as `ConnectTimeoutError` in `POST /api/liveblocks-auth`. Pinned `104.18.0.1 api.liveblocks.io` in `/etc/hosts` and verified the REST API and node SDK both reach Liveblocks. This is an environment fix, not an app requirement — remove the line if the network changes.
 
 ## Architecture Decisions
 
