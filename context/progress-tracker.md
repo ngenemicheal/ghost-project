@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- Share Dialog redesign (09 Share Dialog) — implemented on `feat/share-dialog-redesign`, pending merge.
+- 10 Liveblocks Setup — implemented on `feat/liveblocks-setup`, pending verification/merge.
 
 ## Current Goal
 
-- 09 Share Dialog (`context/feature-specs/09-share-dialog.md`) — implemented and restyled to the approved mock: the workspace navbar Share button opens a dialog that manages project access. A "Workspace link" card copies the link (temporary `Copied!`), an email invite row lets owners add collaborators, and a "People with access" list shows the owner and collaborators with role badges. Collaborators get the list read-only. Names/avatars are enriched from Clerk, falling back to email. List/invite/remove API logic enforces ownership server-side. No local user table.
+- 10 Liveblocks Setup (`context/feature-specs/10-liveblocks-setup.md`) — realtime collaboration infrastructure: typed `Presence`/`UserMeta` in `liveblocks.config.ts`, a cached Liveblocks node client and a deterministic user→cursor-color helper in `lib`, and a `POST /api/liveblocks-auth` route that verifies project access before issuing an ID-token session. No room UI yet.
 
 ## Completed
 
@@ -29,6 +29,7 @@ Update this file whenever the current phase, active feature, or implementation s
 - 09 Share Dialog: the workspace navbar Share button now opens `components/editor/share-dialog.tsx` (built on `EditorDialog`, driven by `hooks/use-share-dialog.ts`). The project role flows from `checkProjectAccess` → `app/editor/[roomId]/page.tsx` → `WorkspaceShell` (`role` prop): owners get an email invite form, a removable collaborator list, and a copy-project-link control with temporary `Copied!` feedback; collaborators see the list read-only (no invite, remove, or copy). Collaborator emails are enriched with Clerk display name + avatar via `lib/collaborator-users.ts` (`clerkClient().users.getUserList({ emailAddress })`), degrading to email-only when no user matches or the Backend API is unreachable — no local user table. Added API routes `app/api/projects/[projectId]/collaborators/route.ts` (`GET` list for owner + collaborators, `POST` invite owner-only) and `app/api/projects/[projectId]/collaborators/[collaboratorId]/route.ts` (`DELETE` owner-only), plus `listProjectCollaborators` / `addProjectCollaborator` / `removeProjectCollaborator` helpers in `lib/projects.ts`. Invite/remove enforce ownership server-side. Typecheck, lint and build pass.
 - Fix (09 Share Dialog follow-up): (1) **Dialog overflow** — `EditorDialog`'s `DialogContent` is a `grid` whose column grew to the nowrap project-link URL's min-content (~428px vs the 398px content box), so the body overflowed the rounded panel to the right; switched the content to `flex flex-col` so children stretch to the box and `truncate` clamps (verified via a temporary CDP measurement: `scrollWidth` 452 → 446, i.e. no overflow). (2) **Self-invite blocked** — `POST /collaborators` now returns `400 "You cannot invite yourself."` when the invited email matches the owner's `primaryEmail`; `useShareDialog` surfaces the API error message for non-409 failures. (3) **Sidebar default tab** — `ProjectSidebar` now opens the tab matching the active project's origin (`Shared` for a project in `sharedProjects`, `My Projects` otherwise) and keys the `Tabs` by `activeRoomId` so it re-applies on every project navigation. Typecheck, lint and build pass.
 - 09 Share Dialog redesign: rebuilt `components/editor/share-dialog.tsx` to the approved mock — a "Workspace link" card with a "Copy link" button (temporary `Copied!` feedback), an email invite row with a leading `Mail` icon and an inline teal Invite button, and a "People with access" heading with a `{n} total` counter. The list now includes the project owner: `CollaboratorSummary` (`types/collaborator.ts`) gained a `role` (`owner` | `collaborator`) field; the collaborators `GET` route prepends the owner (resolved from the stored Clerk `ownerId` via a new `lookupUserById` in `lib/collaborator-users.ts`) and tags collaborator rows with `role: "collaborator"`; `checkProjectAccess` now surfaces the project `ownerId`. Each row renders an `OWNER` cyan-outline / `COLLABORATOR` muted badge, and the trash control shows only on collaborator rows for owners. Removed the old "Project link" row and the `UserPlus` invite button. Typecheck, lint and build pass.
+- 10 Liveblocks Setup: `liveblocks.config.ts` now types `Presence` (`cursor: { x; y } | null`, `isThinking: boolean`) and `UserMeta` (`id`, `info: { name; avatar; color }`), replacing the empty scaffold. Added `lib/liveblocks.ts` — a lazily-created `@liveblocks/node` client cached on `globalThis` (mirrors `lib/prisma.ts`); the secret is read on first use, so the module stays importable without `LIVEBLOCKS_SECRET_KEY`. Added `lib/user-color.ts` (`colorForUserId`) — hashes a user id into one of eight fixed cursor colors, so the same user always gets the same color. Added `POST /api/liveblocks-auth` (`app/api/liveblocks-auth/route.ts`): requires Clerk auth (`401`), reads the room from the client payload (`{ room }`, `400` when missing), verifies project access via `checkProjectAccess` (`403` when denied), ensures the room exists with `getOrCreateRoom(roomId, { defaultAccesses: ["room:write"] })` (the project id is the room id), then returns an ID-token session from `identifyUser` carrying the user's name/avatar (Clerk lookup via `lookupUserById`, degrading gracefully) and the generated cursor color. Installed `@liveblocks/node` (it was not present, contrary to the spec's assumption that all Liveblocks packages were installed) and documented `LIVEBLOCKS_SECRET_KEY` in `.env.example`. Typecheck, lint and build pass.
 
 ## In Progress
 
@@ -36,11 +37,12 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Next Up
 
-- 10 Liveblocks Setup (`context/feature-specs/10-liveblocks-setup.md`).
+- 11 Base Canvas (`context/feature-specs/11-base-canvas.md`).
 
 ## Open Questions
 
 - `.env.local` has no `NEXT_PUBLIC_CLERK_SIGN_IN_URL` / `SIGN_UP_URL`; `proxy.ts` reads them with `/sign-in` and `/sign-up` fallbacks. Add them if custom paths are wanted.
+- `.env.local` has no `LIVEBLOCKS_SECRET_KEY`; `POST /api/liveblocks-auth` and `lib/liveblocks.ts` need it (`sk_dev_...` from the Liveblocks dashboard) to issue tokens. The build passes without it because the client is created lazily.
 
 ## Architecture Decisions
 
