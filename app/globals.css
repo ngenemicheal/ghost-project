@@ -105,3 +105,13 @@
     @apply bg-background text-foreground font-sans;
   }
 }
+
+/*
+ * Canvas node handles are hidden until the node is hovered (feature spec 16),
+ * which leaves nothing visible to aim at while dragging a new connection.
+ * React Flow renders the in-progress line as `.react-flow__connection` inside
+ * `.react-flow`, so reveal every handle for the duration of the drag.
+ */
+.react-flow:has(.react-flow__connection) .react-flow__handle {
+  opacity: 1;
+}
