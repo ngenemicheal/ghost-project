@@ -101,6 +101,10 @@ React Flow `<Background>` component, dots variant. The canvas fills its region e
 
 A pill-shaped control bar floats at the bottom-left of the canvas (`bottom-4 left-4`), where the Projects panel may cover it while open. It holds two groups split by a thin divider: zoom out / fit view / zoom in, then undo / redo. Zoom actions run through the React Flow instance with a short animation (~200ms) so movement feels smooth; undo and redo run through Liveblocks history and each history button is dimmed (40% opacity, no pointer events) while its stack is empty. The same actions are bound to window shortcuts — `+`/`=`, `-`, `Cmd/Ctrl + Z`, `Cmd/Ctrl + Shift + Z` and `Cmd/Ctrl + Y` — which are ignored while a label input or textarea has focus, and the zoom keys are skipped when a modifier is held so browser zoom still works. No minimap is rendered.
 
+### Starter Templates
+
+A `Templates` navbar pill opens an "Import Template" dialog (wider than the standard modal, `sm:max-w-4xl`) listing the predefined diagrams from `CANVAS_TEMPLATES` in a scrollable three-column grid of cards. Each card stacks a full-bleed preview on a `bg-base` band, a divider, the template name and description, and a full-width Import footer. The preview is drawn without a React Flow instance: bounds come from the node positions and sizes, the diagram is fit into a fixed-height viewport, edges are straight lines between node centers, and nodes reuse `ShapeVisual` through a single scaled layer. Importing a template replaces the whole canvas: the current nodes and edges are cleared from the collaborative room first, then the template's content is added, and the view fits the new diagram.
+
 ## Component Library
 
 shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.
@@ -110,7 +114,7 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 - Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-96`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The control bar floats at the bottom-left, and the shape panel floats at the bottom-center.
 - Editor home (`/editor`): keeps the legacy slide-in drawer for the project list (overlay on small screens).
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
-- Navbar: top bar with a subtle bottom border separating it from the canvas. The sidebar toggle is a bordered square icon button; Share is an outline pill; the AI toggle is a cyan rounded-full pill.
+- Navbar: top bar with a subtle bottom border separating it from the canvas. The sidebar toggle is a bordered square icon button; Templates and Share are outline pills; the AI toggle is a cyan rounded-full pill.
 
 ## Icons
 
