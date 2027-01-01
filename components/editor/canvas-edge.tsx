@@ -38,7 +38,7 @@ export const EDGE_STROKE_WIDTH = 1.5;
 const EDGE_INTERACTION_WIDTH = 24;
 
 /** Edge opacity at rest. Hovering or selecting an edge brightens it to 1. */
-const EDGE_REST_OPACITY = 0.55;
+export const EDGE_REST_OPACITY = 0.55;
 
 /** Arrowhead drawn at the end of every edge. */
 export const EDGE_MARKER: EdgeMarker = {
