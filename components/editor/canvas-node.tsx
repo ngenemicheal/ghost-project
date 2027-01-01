@@ -95,7 +95,7 @@ export function ShapeVisual({
   const stroke = selected ? "var(--accent-primary)" : `${text}59`;
 
   const labelElement = (
-    <p className="w-full truncate px-4 text-center text-sm font-medium">
+    <p className="w-full truncate px-4 text-center text-base font-medium">
       {label}
     </p>
   );
@@ -270,7 +270,7 @@ export const CanvasNodeRenderer = memo(function CanvasNodeRenderer({
       {isEmpty && !isEditing && (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-sm font-medium opacity-60"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-base font-medium opacity-60"
           style={{ color: text }}
         >
           <span className="w-full truncate text-center">
@@ -289,7 +289,7 @@ export const CanvasNodeRenderer = memo(function CanvasNodeRenderer({
             onChange={handleChange}
             onBlur={stopEditing}
             onKeyDown={handleKeyDown}
-            className="nodrag nopan h-auto w-full resize-none overflow-hidden border-none bg-transparent p-0 text-center text-sm font-medium outline-none"
+            className="nodrag nopan h-auto w-full resize-none overflow-hidden border-none bg-transparent p-0 text-center text-base font-medium outline-none"
             style={{ color: text }}
           />
         </div>
