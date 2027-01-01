@@ -4,7 +4,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- 14 Node Editing — implemented on `feat/node-editing` (branched from `dev`); not yet merged. 13 Node Shape plus the pulled-forward connect increment (node connection handles + default edge style) is complete and merged to `main` via PR #16.
+- 14 Node Editing (plus the label-readability and curved-edge follow-ups) — merged into `dev` and pushed; awaiting the `dev` → `main` PR (#17, open). 13 Node Shape plus the pulled-forward connect increment (node connection handles + default edge style) is complete and merged to `main` via PR #16.
 
 ## Current Goal
 
@@ -42,7 +42,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- Fix branch `fix/canvas-label-and-edges` (off `dev`): node-label readability and curved edges — see the fix entry above. Awaiting user testing before the git workflow.
+- None — the node-label readability and curved (S) edge fixes were merged into `dev` (merge commit `96e26a0`) and pushed. PR #17 (`dev` → `main`) is open and includes them; once merged, sync `main` back into `dev`.
 
 ## Next Up
 
