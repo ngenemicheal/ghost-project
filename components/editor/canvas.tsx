@@ -33,6 +33,7 @@ import {
   parseShapeDragPayload,
   type CanvasEdge,
   type CanvasNode,
+  type NodeColor,
   type NodeShape,
 } from "@/types/canvas";
 
@@ -112,7 +113,26 @@ function CanvasFlow() {
     [onNodesChange],
   );
 
-  const nodeActions = useMemo(() => ({ updateNodeLabel }), [updateNodeLabel]);
+  const updateNodeColor = useCallback(
+    (nodeId: string, color: NodeColor) => {
+      const node = nodesRef.current.find((candidate) => candidate.id === nodeId);
+
+      if (!node) {
+        return;
+      }
+
+      // Swap the whole color pair at once so the node background and its
+      // paired text color stay in sync in the shared canvas state.
+      const item: CanvasNode = { ...node, data: { ...node.data, color } };
+      onNodesChange([{ type: "replace", id: nodeId, item }]);
+    },
+    [onNodesChange],
+  );
+
+  const nodeActions = useMemo(
+    () => ({ updateNodeLabel, updateNodeColor }),
+    [updateNodeLabel, updateNodeColor],
+  );
 
   // React Flow renders an edge using the `type` stored on it, so edges created
   // before the curved default keep their legacy type (e.g. "smoothstep", which
