@@ -97,13 +97,17 @@ Small white circular handles, hidden by default, revealed on node hover. Appear 
 
 React Flow `<Background>` component, dots variant. The canvas fills its region edge-to-edge on the base background color — no border, rounding, or shadow. React Flow's dot layer uses `z-index: -1`, so the canvas wrapper applies `isolate` to contain it and keep the dots painting above the wrapper's background.
 
+### Canvas Controls
+
+A pill-shaped control bar floats at the bottom-left of the canvas (`bottom-4 left-4`), where the Projects panel may cover it while open. It holds two groups split by a thin divider: zoom out / fit view / zoom in, then undo / redo. Zoom actions run through the React Flow instance with a short animation (~200ms) so movement feels smooth; undo and redo run through Liveblocks history and each history button is dimmed (40% opacity, no pointer events) while its stack is empty. The same actions are bound to window shortcuts — `+`/`=`, `-`, `Cmd/Ctrl + Z`, `Cmd/Ctrl + Shift + Z` and `Cmd/Ctrl + Y` — which are ignored while a label input or textarea has focus, and the zoom keys are skipped when a modifier is held so browser zoom still works. No minimap is rendered.
+
 ## Component Library
 
 shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.
 
 ## Layout Patterns
 
-- Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-96`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The shape panel floats at the bottom-center of the canvas.
+- Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-96`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The control bar floats at the bottom-left, and the shape panel floats at the bottom-center.
 - Editor home (`/editor`): keeps the legacy slide-in drawer for the project list (overlay on small screens).
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: top bar with a subtle bottom border separating it from the canvas. The sidebar toggle is a bordered square icon button; Share is an outline pill; the AI toggle is a cyan rounded-full pill.

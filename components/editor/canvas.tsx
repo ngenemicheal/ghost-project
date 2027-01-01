@@ -5,7 +5,6 @@ import {
   Background,
   BackgroundVariant,
   ConnectionMode,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -21,6 +20,7 @@ import {
   type DragEvent,
 } from "react";
 
+import { CanvasControls } from "@/components/editor/canvas-controls";
 import {
   CanvasEdgeActionsProvider,
   CanvasEdgeRenderer,
@@ -239,13 +239,8 @@ function CanvasFlow() {
               gap={20}
               size={1}
             />
-            <MiniMap
-              className="rounded-xl border border-surface-border"
-              bgColor="var(--bg-surface)"
-              maskColor="var(--bg-base)"
-              nodeColor="var(--border-subtle)"
-            />
           </ReactFlow>
+          <CanvasControls />
           <ShapePanel />
         </div>
       </CanvasEdgeActionsProvider>
