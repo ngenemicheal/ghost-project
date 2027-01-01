@@ -114,6 +114,18 @@ function CanvasFlow() {
 
   const nodeActions = useMemo(() => ({ updateNodeLabel }), [updateNodeLabel]);
 
+  // React Flow renders an edge using the `type` stored on it, so edges created
+  // before the curved default keep their legacy type (e.g. "smoothstep", which
+  // draws rounded corners). Force every edge to the bezier "default" type at
+  // render time so the whole canvas uses the same S-curved lines.
+  const renderedEdges = useMemo(
+    () =>
+      edges.map((edge) =>
+        edge.type === "default" ? edge : { ...edge, type: "default" },
+      ),
+    [edges],
+  );
+
   const handleDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
@@ -163,7 +175,7 @@ function CanvasFlow() {
       >
         <ReactFlow<CanvasNode, CanvasEdge>
           nodes={nodes}
-          edges={edges}
+          edges={renderedEdges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
