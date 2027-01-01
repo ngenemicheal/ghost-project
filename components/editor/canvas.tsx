@@ -13,9 +13,19 @@ import {
   type DefaultEdgeOptions,
   type NodeTypes,
 } from "@xyflow/react";
-import { useCallback, type CSSProperties, type DragEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type DragEvent,
+} from "react";
 
-import { CanvasNodeRenderer } from "@/components/editor/canvas-node";
+import {
+  CanvasNodeActionsProvider,
+  CanvasNodeRenderer,
+} from "@/components/editor/canvas-node";
 import { ShapePanel } from "@/components/editor/shape-panel";
 import {
   DEFAULT_NODE_COLOR,
@@ -35,9 +45,9 @@ const nodeTypes: NodeTypes = {
 /** Light stroke color for new edges (see `ui-context.md`). */
 const EDGE_COLOR = "#f8fafc";
 
-/** Default look for edges drawn between nodes: thin, rounded, with an arrow. */
+/** Default look for edges drawn between nodes: thin, curved, with an arrow. */
 const defaultEdgeOptions: DefaultEdgeOptions = {
-  type: "smoothstep",
+  type: "default",
   style: { stroke: EDGE_COLOR, strokeWidth: 1.5, strokeLinecap: "round" },
   markerEnd: {
     type: MarkerType.ArrowClosed,
@@ -80,6 +90,42 @@ function CanvasFlow() {
     useLiveblocksFlow<CanvasNode, CanvasEdge>({ suspense: true });
   const { screenToFlowPosition } = useReactFlow();
 
+  // Keep the latest nodes in a ref so the label handler can stay stable while
+  // still reading the freshest node objects.
+  const nodesRef = useRef(nodes);
+
+  useEffect(() => {
+    nodesRef.current = nodes;
+  }, [nodes]);
+
+  const updateNodeLabel = useCallback(
+    (nodeId: string, label: string) => {
+      const node = nodesRef.current.find((candidate) => candidate.id === nodeId);
+
+      if (!node) {
+        return;
+      }
+
+      const item: CanvasNode = { ...node, data: { ...node.data, label } };
+      onNodesChange([{ type: "replace", id: nodeId, item }]);
+    },
+    [onNodesChange],
+  );
+
+  const nodeActions = useMemo(() => ({ updateNodeLabel }), [updateNodeLabel]);
+
+  // React Flow renders an edge using the `type` stored on it, so edges created
+  // before the curved default keep their legacy type (e.g. "smoothstep", which
+  // draws rounded corners). Force every edge to the bezier "default" type at
+  // render time so the whole canvas uses the same S-curved lines.
+  const renderedEdges = useMemo(
+    () =>
+      edges.map((edge) =>
+        edge.type === "default" ? edge : { ...edge, type: "default" },
+      ),
+    [edges],
+  );
+
   const handleDragOver = useCallback((event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     event.dataTransfer.dropEffect = "copy";
@@ -121,40 +167,42 @@ function CanvasFlow() {
   );
 
   return (
-    <div
-      className="relative isolate h-full w-full overflow-hidden bg-base"
-      onDragOver={handleDragOver}
-      onDrop={handleDrop}
-    >
-      <ReactFlow<CanvasNode, CanvasEdge>
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        onConnect={onConnect}
-        onDelete={onDelete}
-        nodeTypes={nodeTypes}
-        connectionMode={ConnectionMode.Loose}
-        connectionRadius={connectionRadius}
-        connectionLineStyle={connectionLineStyle}
-        defaultEdgeOptions={defaultEdgeOptions}
-        fitView
+    <CanvasNodeActionsProvider value={nodeActions}>
+      <div
+        className="relative isolate h-full w-full overflow-hidden bg-base"
+        onDragOver={handleDragOver}
+        onDrop={handleDrop}
       >
-        <Background
-          variant={BackgroundVariant.Dots}
-          color="var(--border-subtle)"
-          gap={20}
-          size={1}
-        />
-        <MiniMap
-          className="rounded-xl border border-surface-border"
-          bgColor="var(--bg-surface)"
-          maskColor="var(--bg-base)"
-          nodeColor="var(--border-subtle)"
-        />
-      </ReactFlow>
-      <ShapePanel />
-    </div>
+        <ReactFlow<CanvasNode, CanvasEdge>
+          nodes={nodes}
+          edges={renderedEdges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          onConnect={onConnect}
+          onDelete={onDelete}
+          nodeTypes={nodeTypes}
+          connectionMode={ConnectionMode.Loose}
+          connectionRadius={connectionRadius}
+          connectionLineStyle={connectionLineStyle}
+          defaultEdgeOptions={defaultEdgeOptions}
+          fitView
+        >
+          <Background
+            variant={BackgroundVariant.Dots}
+            color="var(--border-subtle)"
+            gap={20}
+            size={1}
+          />
+          <MiniMap
+            className="rounded-xl border border-surface-border"
+            bgColor="var(--bg-surface)"
+            maskColor="var(--bg-base)"
+            nodeColor="var(--border-subtle)"
+          />
+        </ReactFlow>
+        <ShapePanel />
+      </div>
+    </CanvasNodeActionsProvider>
   );
 }
 

@@ -51,6 +51,13 @@ export const NODE_SHAPE_SIZES: Record<
   hexagon: { width: 200, height: 150 },
 }
 
+/**
+ * Smallest size a node can be resized to. Keeps a centered label readable and
+ * stops the shape outline from collapsing while a node is being resized.
+ */
+export const MIN_NODE_WIDTH = 80
+export const MIN_NODE_HEIGHT = 60
+
 /** Drag data-transfer type used to move a shape from the panel to the canvas. */
 export const SHAPE_DRAG_MIME = "application/x-ghost-shape"
 
@@ -108,5 +115,9 @@ export type CanvasNodeData = {
 /** The custom node type shared by user-created and imported canvas content. */
 export type CanvasNode = Node<CanvasNodeData, "canvasNode">
 
-/** The custom edge type shared by user-created and imported canvas content. */
-export type CanvasEdge = Edge<Record<string, unknown>, "canvasEdge">
+/**
+ * The edge type shared by user-created and imported canvas content. Edges use
+ * React Flow's built-in edge types (the canvas renders them all with the
+ * default bezier path), so the type is left as a plain string.
+ */
+export type CanvasEdge = Edge<Record<string, unknown>>
