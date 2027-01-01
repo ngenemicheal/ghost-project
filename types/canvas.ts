@@ -35,6 +35,66 @@ export const NODE_SHAPES = [
 export type NodeShape = (typeof NODE_SHAPES)[number]
 
 /**
+ * Default node size for each shape, used when a shape is dropped onto the
+ * canvas. Rectangles stay wider than tall, circles stay square, and diamonds
+ * get extra room so centered labels are not clipped by the sloped edges.
+ */
+export const NODE_SHAPE_SIZES: Record<
+  NodeShape,
+  { width: number; height: number }
+> = {
+  rectangle: { width: 220, height: 100 },
+  diamond: { width: 200, height: 160 },
+  circle: { width: 120, height: 120 },
+  pill: { width: 200, height: 80 },
+  cylinder: { width: 160, height: 140 },
+  hexagon: { width: 200, height: 150 },
+}
+
+/** Drag data-transfer type used to move a shape from the panel to the canvas. */
+export const SHAPE_DRAG_MIME = "application/x-ghost-shape"
+
+/** Payload written by the shape panel and read back by the canvas on drop. */
+export interface ShapeDragPayload {
+  shape: NodeShape
+  width: number
+  height: number
+}
+
+/** Builds the drag payload for a shape using its default size. */
+export function createShapeDragPayload(shape: NodeShape): ShapeDragPayload {
+  return { shape, ...NODE_SHAPE_SIZES[shape] }
+}
+
+/** Parses and validates a shape drag payload read from the drag data transfer. */
+export function parseShapeDragPayload(value: string): ShapeDragPayload | null {
+  let parsed: unknown
+
+  try {
+    parsed = JSON.parse(value)
+  } catch {
+    return null
+  }
+
+  if (typeof parsed !== "object" || parsed === null) {
+    return null
+  }
+
+  const { shape, width, height } = parsed as Record<string, unknown>
+
+  if (
+    typeof shape !== "string" ||
+    !(NODE_SHAPES as readonly string[]).includes(shape) ||
+    typeof width !== "number" ||
+    typeof height !== "number"
+  ) {
+    return null
+  }
+
+  return { shape: shape as NodeShape, width, height }
+}
+
+/**
  * Payload stored on every canvas node. React Flow requires node data to be
  * assignable to `Record<string, unknown>`, so this stays a type alias (object
  * literal types get an implicit index signature, interfaces do not).

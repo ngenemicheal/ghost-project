@@ -87,7 +87,7 @@ Small white circular handles, hidden by default, revealed on node hover. Appear 
 
 ### Canvas Background
 
-React Flow `<Background>` component. Canvas sits on the base background color.
+React Flow `<Background>` component, dots variant. The canvas fills its region edge-to-edge on the base background color — no border, rounding, or shadow. React Flow's dot layer uses `z-index: -1`, so the canvas wrapper applies `isolate` to contain it and keep the dots painting above the wrapper's background.
 
 ## Component Library
 
@@ -95,10 +95,10 @@ shadcn/ui on top of Tailwind. No custom design system. Components live in `compo
 
 ## Layout Patterns
 
-- Editor workspace: full-viewport "bento" grid — a top navbar over a padded row of three docked, rounded bordered panels: the Projects sidebar (left), the canvas surface (center), and the AI Copilot sidebar (right), separated by small gaps. Both side panels are collapsible from the navbar; when closed the center canvas expands to fill the row. The canvas is the only panel that flexes (`flex-1`); side panels are fixed-width.
+- Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-96`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The shape panel floats at the bottom-center of the canvas.
 - Editor home (`/editor`): keeps the legacy slide-in drawer for the project list (overlay on small screens).
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
-- Navbar: top bar with no bottom border — it sits on the base background above the padded panel row. The sidebar toggle is a bordered square icon button.
+- Navbar: top bar with a subtle bottom border separating it from the canvas. The sidebar toggle is a bordered square icon button; Share is an outline pill; the AI toggle is a cyan rounded-full pill.
 
 ## Icons
 

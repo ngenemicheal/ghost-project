@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 
 interface ProjectSidebarProps {
   /**
-   * `panel` docks the sidebar as a rounded card inside the workspace grid;
-   * `overlay` keeps the legacy slide-in drawer used on the editor home.
+   * `panel` floats the sidebar over the workspace canvas as a translucent
+   * overlay that slides off-screen when closed; `overlay` keeps the legacy
+   * slide-in drawer used on the editor home.
    */
   variant?: "panel" | "overlay";
   isOpen: boolean;
@@ -231,9 +232,16 @@ export function ProjectSidebar({
     return (
       <aside
         aria-label="Projects"
-        className="flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface"
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        className={cn(
+          "absolute inset-y-0 left-0 z-40 w-80 p-3 transition-transform duration-200 ease-out",
+          isOpen ? "translate-x-0" : "-translate-x-full",
+        )}
       >
-        {content}
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-surface-border bg-surface/95 shadow-xl backdrop-blur-md">
+          {content}
+        </div>
       </aside>
     );
   }
