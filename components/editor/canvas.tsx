@@ -5,13 +5,15 @@ import {
   Background,
   BackgroundVariant,
   ConnectionMode,
+  MarkerType,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  type DefaultEdgeOptions,
   type NodeTypes,
 } from "@xyflow/react";
-import { useCallback, type DragEvent } from "react";
+import { useCallback, type CSSProperties, type DragEvent } from "react";
 
 import { CanvasNodeRenderer } from "@/components/editor/canvas-node";
 import { ShapePanel } from "@/components/editor/shape-panel";
@@ -29,6 +31,35 @@ import "@xyflow/react/dist/style.css";
 const nodeTypes: NodeTypes = {
   canvasNode: CanvasNodeRenderer,
 };
+
+/** Light stroke color for new edges (see `ui-context.md`). */
+const EDGE_COLOR = "#f8fafc";
+
+/** Default look for edges drawn between nodes: thin, rounded, with an arrow. */
+const defaultEdgeOptions: DefaultEdgeOptions = {
+  type: "smoothstep",
+  style: { stroke: EDGE_COLOR, strokeWidth: 1.5, strokeLinecap: "round" },
+  markerEnd: {
+    type: MarkerType.ArrowClosed,
+    width: 16,
+    height: 16,
+    color: EDGE_COLOR,
+  },
+};
+
+/** The preview line shown while dragging a new connection, matched to edges. */
+const connectionLineStyle: CSSProperties = {
+  stroke: EDGE_COLOR,
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+};
+
+/**
+ * How far from a handle a dragged connection can be released, in flow units.
+ * React Flow defaults to 20, which makes the 10px handles hard to hit; a wider
+ * radius lets users drop anywhere near a handle without pixel-perfect aim.
+ */
+const connectionRadius = 40;
 
 let nodeSequence = 0;
 
@@ -104,6 +135,9 @@ function CanvasFlow() {
         onDelete={onDelete}
         nodeTypes={nodeTypes}
         connectionMode={ConnectionMode.Loose}
+        connectionRadius={connectionRadius}
+        connectionLineStyle={connectionLineStyle}
+        defaultEdgeOptions={defaultEdgeOptions}
         fitView
       >
         <Background
