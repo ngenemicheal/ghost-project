@@ -45,9 +45,9 @@ const nodeTypes: NodeTypes = {
 /** Light stroke color for new edges (see `ui-context.md`). */
 const EDGE_COLOR = "#f8fafc";
 
-/** Default look for edges drawn between nodes: thin, rounded, with an arrow. */
+/** Default look for edges drawn between nodes: thin, curved, with an arrow. */
 const defaultEdgeOptions: DefaultEdgeOptions = {
-  type: "smoothstep",
+  type: "default",
   style: { stroke: EDGE_COLOR, strokeWidth: 1.5, strokeLinecap: "round" },
   markerEnd: {
     type: MarkerType.ArrowClosed,
