@@ -115,5 +115,9 @@ export type CanvasNodeData = {
 /** The custom node type shared by user-created and imported canvas content. */
 export type CanvasNode = Node<CanvasNodeData, "canvasNode">
 
-/** The custom edge type shared by user-created and imported canvas content. */
-export type CanvasEdge = Edge<Record<string, unknown>, "canvasEdge">
+/**
+ * The edge type shared by user-created and imported canvas content. Edges use
+ * React Flow's built-in edge types (the canvas renders them all with the
+ * default bezier path), so the type is left as a plain string.
+ */
+export type CanvasEdge = Edge<Record<string, unknown>>
