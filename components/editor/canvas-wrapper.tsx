@@ -55,6 +55,9 @@ class CanvasErrorBoundary extends Component<
 
 interface CanvasRoomProps {
   roomId: string;
+  /** Whether the starter templates dialog is open. */
+  isStarterTemplatesOpen: boolean;
+  onStarterTemplatesOpenChange: (open: boolean) => void;
 }
 
 /**
@@ -66,7 +69,11 @@ interface CanvasRoomProps {
  * The room id is the project id, so every member of the project joins the same
  * room and shares one canvas.
  */
-export function CanvasRoom({ roomId }: CanvasRoomProps) {
+export function CanvasRoom({
+  roomId,
+  isStarterTemplatesOpen,
+  onStarterTemplatesOpenChange,
+}: CanvasRoomProps) {
   return (
     <LiveblocksProvider authEndpoint="/api/liveblocks-auth">
       <RoomProvider
@@ -81,7 +88,10 @@ export function CanvasRoom({ roomId }: CanvasRoomProps) {
               </div>
             }
           >
-            <Canvas />
+            <Canvas
+              isStarterTemplatesOpen={isStarterTemplatesOpen}
+              onStarterTemplatesOpenChange={onStarterTemplatesOpenChange}
+            />
           </ClientSideSuspense>
         </CanvasErrorBoundary>
       </RoomProvider>
