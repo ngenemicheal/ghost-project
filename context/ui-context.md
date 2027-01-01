@@ -72,7 +72,11 @@ A small floating palette appears just above a selected node, showing one swatch 
 
 ### Edge Style
 
-Curved (bezier) path with an arrow marker. Default edge color: `#f8fafc`. Stroke width is thin — edges are visually secondary to nodes.
+Edges are drawn by a custom `canvasEdge` renderer using React Flow's smooth-step path with a border radius of `0`, so lines route in clean right angles. Default edge color: `#f8fafc`; stroke width is thin (1.5px) with rounded ends — edges are visually secondary to nodes. Every edge ends in a closed arrow marker. Edges rest slightly dimmed (55% opacity) and brighten to full opacity while hovered or selected. A wider invisible interaction path runs along each edge, so edges are easy to hover and click without thickening the visible line.
+
+### Edge Labels
+
+An edge label is optional text stored on the edge's own data. Double-clicking an edge opens an inline input at the path midpoint; the label is saved on blur, Enter, or Escape. Saved labels render as small pill badges on the line, and a faint `Add label` hint appears when a hovered or selected edge has no label. Label positioning comes from React Flow's `EdgeLabelRenderer` and the path's midpoint coordinates — never calculated by hand — and label interactions never drag the node or pan the canvas.
 
 ### Node Shapes
 
