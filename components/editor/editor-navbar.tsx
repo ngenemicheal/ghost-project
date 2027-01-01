@@ -25,7 +25,7 @@ export function EditorNavbar({
   const label = isSidebarOpen ? "Close sidebar" : "Open sidebar";
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 px-3">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-surface-border px-3">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           variant="ghost"

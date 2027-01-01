@@ -24,10 +24,10 @@ interface WorkspaceShellProps {
 }
 
 /**
- * Full-viewport editor workspace laid out as a padded "bento" grid: a top
- * navbar, a docked Projects panel on the left, the shared canvas surface in the
- * center, and a docked AI Copilot panel on the right. Both side panels are
- * collapsible from the navbar.
+ * Full-viewport editor workspace. The shared canvas fills the entire area below
+ * the navbar edge-to-edge, and the Projects and AI Copilot panels float over it
+ * as translucent, shadowed overlays that slide fully off-screen when collapsed.
+ * Both panels are toggled from the navbar.
  */
 export function WorkspaceShell({
   project,
@@ -57,11 +57,11 @@ export function WorkspaceShell({
         actions={
           <>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={share.open}
               aria-label="Share project"
-              className="gap-1.5 text-copy-muted hover:bg-subtle hover:text-copy-primary"
+              className="gap-1.5 rounded-full bg-transparent text-copy-muted hover:text-copy-primary"
             >
               <Share2 className="h-4 w-4" />
               Share
@@ -83,28 +83,27 @@ export function WorkspaceShell({
         }
       />
 
-      <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
-        {isSidebarOpen ? (
-          <ProjectSidebar
-            variant="panel"
-            isOpen
-            onClose={() => setIsSidebarOpen(false)}
-            activeRoomId={activeRoomId}
-            ownedProjects={ownedProjects}
-            sharedProjects={sharedProjects}
-            onCreate={projectActions.openCreate}
-            onRename={projectActions.openRename}
-            onDelete={projectActions.openDelete}
-          />
-        ) : null}
-
-        <main className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-surface-border bg-surface">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <main className="absolute inset-0">
           <CanvasRoom roomId={activeRoomId} />
         </main>
 
-        {isAiSidebarOpen ? (
-          <AiSidebar onClose={() => setIsAiSidebarOpen(false)} />
-        ) : null}
+        <ProjectSidebar
+          variant="panel"
+          isOpen={isSidebarOpen}
+          onClose={() => setIsSidebarOpen(false)}
+          activeRoomId={activeRoomId}
+          ownedProjects={ownedProjects}
+          sharedProjects={sharedProjects}
+          onCreate={projectActions.openCreate}
+          onRename={projectActions.openRename}
+          onDelete={projectActions.openDelete}
+        />
+
+        <AiSidebar
+          isOpen={isAiSidebarOpen}
+          onClose={() => setIsAiSidebarOpen(false)}
+        />
       </div>
 
       <ProjectDialogs state={projectActions} />
