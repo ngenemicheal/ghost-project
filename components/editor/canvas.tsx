@@ -34,6 +34,8 @@ import {
   CanvasNodeRenderer,
 } from "@/components/editor/canvas-node";
 import { ShapePanel } from "@/components/editor/shape-panel";
+import type { CanvasTemplate } from "@/components/editor/starter-templates";
+import { StarterTemplatesModal } from "@/components/editor/starter-templates-modal";
 import {
   CANVAS_EDGE_TYPE,
   DEFAULT_NODE_COLOR,
@@ -77,16 +79,26 @@ function createCanvasNodeId(shape: NodeShape) {
   return `${shape}-${Date.now()}-${nodeSequence}`;
 }
 
+/** Props shared by `Canvas` and its inner `CanvasFlow`. */
+interface CanvasFlowProps {
+  /** Whether the starter templates dialog is open. */
+  isStarterTemplatesOpen: boolean;
+  onStarterTemplatesOpenChange: (open: boolean) => void;
+}
+
 /**
  * The shared architecture canvas. React Flow is fully controlled by Liveblocks
  * Storage through `useLiveblocksFlow`, so every node and edge edit is
  * broadcast to the other members of the room. Dropping a shape from the shape
  * panel creates a new `canvasNode` at the drop position.
  */
-function CanvasFlow() {
+function CanvasFlow({
+  isStarterTemplatesOpen,
+  onStarterTemplatesOpenChange,
+}: CanvasFlowProps) {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({ suspense: true });
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
 
   // Keep the latest nodes and edges in refs so the label handlers can stay
   // stable while still reading the freshest objects.
@@ -210,6 +222,28 @@ function CanvasFlow() {
     [onNodesChange, screenToFlowPosition],
   );
 
+  // Replaces the whole canvas with a starter template: the current nodes and
+  // edges are dropped from the shared room first, then the template's content
+  // is added through the same change handlers as any other canvas edit.
+  const importTemplate = useCallback(
+    (template: CanvasTemplate) => {
+      onDelete({ nodes: nodesRef.current, edges: edgesRef.current });
+      onNodesChange(
+        template.nodes.map((item) => ({ type: "add" as const, item })),
+      );
+      onEdgesChange(
+        template.edges.map((item) => ({ type: "add" as const, item })),
+      );
+
+      // Wait a frame so React Flow mounts and measures the new nodes before
+      // framing them.
+      window.requestAnimationFrame(() => {
+        fitView({ padding: 0.2, duration: 200 });
+      });
+    },
+    [onDelete, onNodesChange, onEdgesChange, fitView],
+  );
+
   return (
     <CanvasNodeActionsProvider value={nodeActions}>
       <CanvasEdgeActionsProvider value={edgeActions}>
@@ -242,6 +276,11 @@ function CanvasFlow() {
           </ReactFlow>
           <CanvasControls />
           <ShapePanel />
+          <StarterTemplatesModal
+            open={isStarterTemplatesOpen}
+            onOpenChange={onStarterTemplatesOpenChange}
+            onImport={importTemplate}
+          />
         </div>
       </CanvasEdgeActionsProvider>
     </CanvasNodeActionsProvider>
@@ -249,10 +288,16 @@ function CanvasFlow() {
 }
 
 /** Provides the React Flow context the drop handler needs to convert points. */
-export function Canvas() {
+export function Canvas({
+  isStarterTemplatesOpen,
+  onStarterTemplatesOpenChange,
+}: CanvasFlowProps) {
   return (
     <ReactFlowProvider>
-      <CanvasFlow />
+      <CanvasFlow
+        isStarterTemplatesOpen={isStarterTemplatesOpen}
+        onStarterTemplatesOpenChange={onStarterTemplatesOpenChange}
+      />
     </ReactFlowProvider>
   );
 }

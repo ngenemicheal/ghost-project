@@ -1,6 +1,6 @@
 "use client";
 
-import { Share2, Sparkles } from "lucide-react";
+import { LayoutTemplate, Share2, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { AiSidebar } from "@/components/editor/ai-sidebar";
@@ -38,6 +38,7 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(true);
+  const [isStarterTemplatesOpen, setIsStarterTemplatesOpen] = useState(false);
   const projectActions = useProjectActions();
   const share = useShareDialog(project.id);
 
@@ -56,6 +57,16 @@ export function WorkspaceShell({
         }
         actions={
           <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsStarterTemplatesOpen(true)}
+              aria-label="Starter templates"
+              className="gap-1.5 rounded-full bg-transparent text-copy-muted hover:text-copy-primary"
+            >
+              <LayoutTemplate className="h-4 w-4" />
+              Templates
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -85,7 +96,11 @@ export function WorkspaceShell({
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <main className="absolute inset-0">
-          <CanvasRoom roomId={activeRoomId} />
+          <CanvasRoom
+            roomId={activeRoomId}
+            isStarterTemplatesOpen={isStarterTemplatesOpen}
+            onStarterTemplatesOpenChange={setIsStarterTemplatesOpen}
+          />
         </main>
 
         <ProjectSidebar
