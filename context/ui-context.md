@@ -66,6 +66,10 @@ Radius increases with surface depth — smaller for inner elements, larger for o
 
 Default node color: `#1F1F1F` with `#EDEDED` text.
 
+### Node Color Toolbar
+
+A small floating palette appears just above a selected node, showing one swatch per `NODE_COLORS` pair. Picking a swatch updates both the node background and its paired text color through the collaborative canvas state — no server call. The active swatch is ringed in its pair's text color; hovering a swatch shows a tight glow in the same color. The toolbar sits slightly above the node (offset ~12px) without overlapping it, stays a constant size regardless of zoom, and its interactions never drag the node or pan the canvas.
+
 ### Edge Style
 
 Curved (bezier) path with an arrow marker. Default edge color: `#f8fafc`. Stroke width is thin — edges are visually secondary to nodes.
