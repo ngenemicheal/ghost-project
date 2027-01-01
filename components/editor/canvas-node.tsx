@@ -14,6 +14,7 @@ import {
   type MouseEvent,
 } from "react";
 
+import { NodeColorToolbar } from "@/components/editor/node-color-toolbar";
 import { cn } from "@/lib/utils";
 import {
   MIN_NODE_HEIGHT,
@@ -175,6 +176,7 @@ const EMPTY_LABEL_PLACEHOLDER = "Add label";
 /** Canvas callbacks the node renderer needs, shared through context. */
 interface CanvasNodeActions {
   updateNodeLabel: (nodeId: string, label: string) => void;
+  updateNodeColor: (nodeId: string, color: NodeColor) => void;
 }
 
 const CanvasNodeActionsContext = createContext<CanvasNodeActions | null>(null);
@@ -198,7 +200,7 @@ export const CanvasNodeRenderer = memo(function CanvasNodeRenderer({
   data,
   selected,
 }: NodeProps<CanvasNode>) {
-  const { updateNodeLabel } = useCanvasNodeActions();
+  const { updateNodeLabel, updateNodeColor } = useCanvasNodeActions();
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(data.label);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -261,6 +263,13 @@ export const CanvasNodeRenderer = memo(function CanvasNodeRenderer({
         handleStyle={RESIZE_HANDLE_STYLE}
         lineStyle={RESIZE_LINE_STYLE}
       />
+      {selected && (
+        <NodeColorToolbar
+          nodeId={id}
+          activeColor={data.color}
+          onSelectColor={(color) => updateNodeColor(id, color)}
+        />
+      )}
       <ShapeVisual
         shape={data.shape}
         color={data.color}
