@@ -51,6 +51,13 @@ export const NODE_SHAPE_SIZES: Record<
   hexagon: { width: 200, height: 150 },
 }
 
+/**
+ * Smallest size a node can be resized to. Keeps a centered label readable and
+ * stops the shape outline from collapsing while a node is being resized.
+ */
+export const MIN_NODE_WIDTH = 80
+export const MIN_NODE_HEIGHT = 60
+
 /** Drag data-transfer type used to move a shape from the panel to the canvas. */
 export const SHAPE_DRAG_MIME = "application/x-ghost-shape"
 

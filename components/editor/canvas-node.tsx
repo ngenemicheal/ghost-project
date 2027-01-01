@@ -1,8 +1,23 @@
-import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { memo, type CSSProperties } from "react";
+"use client";
+
+import { Handle, NodeResizer, Position, type NodeProps } from "@xyflow/react";
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 
 import { cn } from "@/lib/utils";
 import {
+  MIN_NODE_HEIGHT,
+  MIN_NODE_WIDTH,
   NODE_COLORS,
   type CanvasNode,
   type NodeColor,
@@ -138,23 +153,151 @@ const HANDLE_STYLE: CSSProperties = {
   borderColor: "var(--bg-base)",
 };
 
+/**
+ * Resize handles shown on a selected node: small accent dots with a dark ring,
+ * matching the connection handles without covering the shape.
+ */
+const RESIZE_HANDLE_STYLE: CSSProperties = {
+  width: 8,
+  height: 8,
+  borderRadius: 9999,
+  border: "1px solid var(--bg-base)",
+};
+
+/** Thin accent guide lines drawn along the selected node's edges. */
+const RESIZE_LINE_STYLE: CSSProperties = {
+  borderWidth: 1,
+};
+
+/** Shown centered in a node whose label is empty. */
+const EMPTY_LABEL_PLACEHOLDER = "Add label";
+
+/** Canvas callbacks the node renderer needs, shared through context. */
+interface CanvasNodeActions {
+  updateNodeLabel: (nodeId: string, label: string) => void;
+}
+
+const CanvasNodeActionsContext = createContext<CanvasNodeActions | null>(null);
+
+/** Provides the canvas node actions to every rendered node. */
+export const CanvasNodeActionsProvider = CanvasNodeActionsContext.Provider;
+
+function useCanvasNodeActions(): CanvasNodeActions {
+  const actions = useContext(CanvasNodeActionsContext);
+
+  if (!actions) {
+    throw new Error("CanvasNodeRenderer must render inside the canvas.");
+  }
+
+  return actions;
+}
+
 /** Renderer for the custom `canvasNode` type, sharing the shape visuals. */
 export const CanvasNodeRenderer = memo(function CanvasNodeRenderer({
+  id,
   data,
   selected,
 }: NodeProps<CanvasNode>) {
+  const { updateNodeLabel } = useCanvasNodeActions();
+  const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState(data.label);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const { text } = NODE_COLORS[data.color];
+
+  useEffect(() => {
+    if (!isEditing) {
+      return;
+    }
+
+    textareaRef.current?.focus();
+    textareaRef.current?.select();
+  }, [isEditing]);
+
+  function startEditing(event: MouseEvent<HTMLDivElement>) {
+    // Ignore double-clicks on handles/controls so editing only starts on the
+    // node body, and avoid re-seeding the draft while already editing.
+    if (
+      isEditing ||
+      (event.target as HTMLElement).closest(
+        ".react-flow__resize-control, .react-flow__handle",
+      )
+    ) {
+      return;
+    }
+
+    setDraft(data.label);
+    setIsEditing(true);
+  }
+
+  function stopEditing() {
+    setIsEditing(false);
+  }
+
+  function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
+    setDraft(event.target.value);
+    // Push every keystroke through the shared node state so the label syncs
+    // to other collaborators as it is typed.
+    updateNodeLabel(id, event.target.value);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      stopEditing();
+    }
+  }
+
+  const isEmpty = data.label.trim().length === 0;
+
   return (
-    <div className="group relative h-full w-full">
+    <div className="group relative h-full w-full" onDoubleClick={startEditing}>
+      <NodeResizer
+        nodeId={id}
+        isVisible={selected}
+        minWidth={MIN_NODE_WIDTH}
+        minHeight={MIN_NODE_HEIGHT}
+        color="var(--accent-primary)"
+        handleStyle={RESIZE_HANDLE_STYLE}
+        lineStyle={RESIZE_LINE_STYLE}
+      />
       <ShapeVisual
         shape={data.shape}
         color={data.color}
-        label={data.label}
+        label={isEditing ? "" : data.label}
         selected={selected}
       />
-      {HANDLE_POSITIONS.map(({ id, position }) => (
+      {isEmpty && !isEditing && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-sm font-medium opacity-60"
+          style={{ color: text }}
+        >
+          <span className="w-full truncate text-center">
+            {EMPTY_LABEL_PLACEHOLDER}
+          </span>
+        </span>
+      )}
+      {isEditing && (
+        <div className="absolute inset-0 flex items-center justify-center px-4">
+          <textarea
+            ref={textareaRef}
+            value={draft}
+            rows={1}
+            spellCheck={false}
+            aria-label="Node label"
+            onChange={handleChange}
+            onBlur={stopEditing}
+            onKeyDown={handleKeyDown}
+            className="nodrag nopan h-auto w-full resize-none overflow-hidden border-none bg-transparent p-0 text-center text-sm font-medium outline-none"
+            style={{ color: text }}
+          />
+        </div>
+      )}
+      {HANDLE_POSITIONS.map(({ id: handleId, position }) => (
         <Handle
-          key={id}
-          id={id}
+          key={handleId}
+          id={handleId}
           type="source"
           position={position}
           style={HANDLE_STYLE}
