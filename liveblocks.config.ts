@@ -8,7 +8,7 @@ declare global {
       cursor: { x: number; y: number } | null;
 
       // Whether this user's AI agent is currently generating a design.
-      isThinking: boolean;
+      thinking: boolean;
     };
 
     // Custom user info set when authenticating with a secret key

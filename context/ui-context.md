@@ -105,6 +105,14 @@ A pill-shaped control bar floats at the bottom-left of the canvas (`bottom-4 lef
 
 A `Templates` navbar pill opens an "Import Template" dialog (wider than the standard modal, `sm:max-w-4xl`) listing the predefined diagrams from `CANVAS_TEMPLATES` in a scrollable three-column grid of cards. Each card stacks a full-bleed preview on a `bg-base` band, a divider, the template name and description, and a full-width Import footer. The preview is drawn without a React Flow instance: bounds come from the node positions and sizes, the diagram is fit into a fixed-height viewport, edges are straight lines between node centers, and nodes reuse `ShapeVisual` through a single scaled layer. Importing a template replaces the whole canvas: the current nodes and edges are cleared from the collaborative room first, then the template's content is added, and the view fits the new diagram.
 
+### Presence Avatars
+
+A display-only participant group floats in the canvas top-right corner (`absolute right-4 top-4`), kept off the shared navbar so only the canvas view shows it. It lists the room's other members — resolved from Liveblocks presence and filtered against the current Clerk user id — as an overlapping avatar stack (up to five, then a `+N` overflow chip). Each avatar uses the member's profile photo, falling back to initials over their presence color, and carries a near-black ring so it stays readable on the dark canvas. The current user is shown once, by the Clerk `UserButton`, sized to match the 32px avatars; a thin divider separates the collaborator stack from the `UserButton`, and appears only when at least one collaborator is present (otherwise just the `UserButton` is shown). Collaborator avatars are not interactive.
+
+### Live Cursors
+
+Other members' pointers appear on the canvas as a small colored arrow with the member's name in an attached badge, both tinted with that member's presence color. Cursor positions live in Presence as flow coordinates and are drawn through the viewport transform, so each cursor stays pinned to the same canvas point while remaining a constant size on screen. A user's own cursor is never drawn, and a pointer is broadcast only while it is over the canvas — leaving the canvas clears it. The editor home still has no presence UI.
+
 ## Component Library
 
 shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.
