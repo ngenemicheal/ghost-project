@@ -1,5 +1,6 @@
 "use client";
 
+import { useUpdateMyPresence } from "@liveblocks/react";
 import { useLiveblocksFlow } from "@liveblocks/react-flow";
 import {
   Background,
@@ -18,9 +19,11 @@ import {
   useRef,
   type CSSProperties,
   type DragEvent,
+  type MouseEvent,
 } from "react";
 
 import { CanvasControls } from "@/components/editor/canvas-controls";
+import { CanvasCursors } from "@/components/editor/canvas-cursors";
 import {
   CanvasEdgeActionsProvider,
   CanvasEdgeRenderer,
@@ -33,6 +36,7 @@ import {
   CanvasNodeActionsProvider,
   CanvasNodeRenderer,
 } from "@/components/editor/canvas-node";
+import { PresenceAvatars } from "@/components/editor/presence-avatars";
 import { ShapePanel } from "@/components/editor/shape-panel";
 import type { CanvasTemplate } from "@/components/editor/starter-templates";
 import { StarterTemplatesModal } from "@/components/editor/starter-templates-modal";
@@ -99,6 +103,23 @@ function CanvasFlow({
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, onDelete } =
     useLiveblocksFlow<CanvasNode, CanvasEdge>({ suspense: true });
   const { screenToFlowPosition, fitView } = useReactFlow();
+  const updateMyPresence = useUpdateMyPresence();
+
+  // Broadcast the pointer position to the room as flow coordinates so other
+  // members can draw this user's cursor, and clear it when the pointer leaves
+  // the canvas so remote cursors disappear.
+  const handleMouseMove = useCallback(
+    (event: MouseEvent) => {
+      updateMyPresence({
+        cursor: screenToFlowPosition({ x: event.clientX, y: event.clientY }),
+      });
+    },
+    [updateMyPresence, screenToFlowPosition],
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    updateMyPresence({ cursor: null });
+  }, [updateMyPresence]);
 
   // Keep the latest nodes and edges in refs so the label handlers can stay
   // stable while still reading the freshest objects.
@@ -265,6 +286,8 @@ function CanvasFlow({
             connectionRadius={connectionRadius}
             connectionLineStyle={connectionLineStyle}
             defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
             fitView
           >
             <Background
@@ -274,6 +297,10 @@ function CanvasFlow({
               size={1}
             />
           </ReactFlow>
+          <CanvasCursors />
+          <div className="absolute right-4 top-4 z-20">
+            <PresenceAvatars />
+          </div>
           <CanvasControls />
           <ShapePanel />
           <StarterTemplatesModal
