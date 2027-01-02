@@ -113,13 +113,22 @@ A display-only participant group floats in the canvas top-right corner (`absolut
 
 Other members' pointers appear on the canvas as a small colored arrow with the member's name in an attached badge, both tinted with that member's presence color. Cursor positions live in Presence as flow coordinates and are drawn through the viewport transform, so each cursor stays pinned to the same canvas point while remaining a constant size on screen. A user's own cursor is never drawn, and a pointer is broadcast only while it is over the canvas — leaving the canvas clears it. The editor home still has no presence UI.
 
+## AI Workspace Sidebar
+
+The right-hand panel (`w-[26rem]`) is an "AI Workspace" card (`bg-base/95`, `border-surface-border`, backdrop blur, the same `shadow-xl` as the Projects panel; header title `text-copy-primary`, subtitle `text-copy-muted`, a small bot icon, and a close button on the right). It uses the AI accent tokens (`bg-ai`, `text-ai-text`) throughout. Two tabs sit under the header:
+
+- **AI Architect** — a scrollable chat area with an empty state (bot icon, short description, and soft pills for the starter prompts `Design an e-commerce backend`, `Create a chat app architecture`, `Build a CI/CD pipeline`, styled `bg-subtle` + `text-ai-text`). User messages are right-aligned (`bg-accent-dim`, `border-2 border-brand/50`, `text-copy-primary`); assistant messages are left-aligned (`bg-elevated`, `border-surface-border`, `text-ai-text`). The composer is an auto-resizing textarea (~72px min, ~160px max) where `Enter` submits and `Shift+Enter` inserts a newline, with a solid AI-accent send button (`bg-ai text-white`).
+- **Specs** — a full-width `Generate Spec` button (`bg-ai text-white`) above a demo spec card (`bg-elevated`, `border-surface-border`) with a file icon, title, short snippet, and a disabled download action.
+
+The panel is presentational only — no backend, Liveblocks, or AI generation is wired up (spec 20).
+
 ## Component Library
 
 shadcn/ui on top of Tailwind. No custom design system. Components live in `components/ui/`. Use the `shadcn` CLI to add new components rather than writing them from scratch.
 
 ## Layout Patterns
 
-- Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-96`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The control bar floats at the bottom-left, and the shape panel floats at the bottom-center.
+- Editor workspace: full-viewport infinite canvas. A top navbar sits above a canvas that fills all remaining space edge-to-edge on the base background with no padding, border, rounding, or shadow. The Projects sidebar (left, `w-80`) and AI Copilot sidebar (right, `w-[26rem]`) float *over* the canvas as rounded, translucent, backdrop-blurred cards inset ~12px from the top/bottom/outer edges (`absolute` + `z-40` with an inner `rounded-2xl border shadow-xl` card) that slide fully off-screen when collapsed; the canvas is never pushed or shrunk and its dots show around the cards. The control bar floats at the bottom-left, and the shape panel floats at the bottom-center.
 - Editor home (`/editor`): keeps the legacy slide-in drawer for the project list (overlay on small screens).
 - Modals and dialogs: centered overlay, `rounded-3xl`, dark background with backdrop blur.
 - Navbar: top bar with a subtle bottom border separating it from the canvas. The sidebar toggle is a bordered square icon button; Templates and Share are outline pills; the AI toggle is a cyan rounded-full pill.

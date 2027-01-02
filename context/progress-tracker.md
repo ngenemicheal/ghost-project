@@ -8,7 +8,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Goal
 
-- 19 Presence Avatars & Cursors (`context/feature-specs/19-presence-avatars-cursor.md`) — show the active room's participants and live cursors inside the editor canvas, without touching the shared navbar.
+- 20 AI Sidebar Shell (`context/feature-specs/20-ai-sidebar-shell.md`) — build out the floating AI sidebar's inner UI (header, AI Architect / Specs tabs, chat empty state, composer, demo spec card) on top of the existing shell, without adding backend, Liveblocks, or AI generation logic.
 
 ## Completed
 
@@ -47,7 +47,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- None.
+- 20 AI Sidebar Shell (`feat/ai-sidebar-shell`) — separating/completing the floating AI sidebar's inner UI (header, AI Architect / Specs tabs, chat empty state, composer, demo spec card). UI only: no backend, Liveblocks, or AI generation.
 
 ## Next Up
 
