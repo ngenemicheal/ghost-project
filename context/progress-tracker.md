@@ -4,11 +4,11 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## Current Phase
 
-- 19 Presence Avatars & Cursors implemented on `feat/presence-avatars-cursor` (awaiting verification, then merge to `dev`). 18 Starter Template is merged into `dev` and `main` (PR #21 merged). 17 Canvas Ergonomics is merged into `dev` and `main` (PR #20 merged, `main` synced back into `dev`). 16 Edge Behavior is merged into `dev` and `main` (PR #19 merged, `main` synced back into `dev`). 15 Nodes Color Toolbar is merged into `dev` and `main` (PR #18). 14 Node Editing plus the label-readability and curved-edge follow-ups are merged into `dev` and `main` (PR #17 merged). 13 Node Shape plus the pulled-forward connect increment (node connection handles + default edge style) is complete and merged to `main` via PR #16.
+- 19 Presence Avatars & Cursors is merged into `dev` and `main` (PR #22 merged, `main` synced back into `dev`). 18 Starter Template is merged into `dev` and `main` (PR #21 merged). 17 Canvas Ergonomics is merged into `dev` and `main` (PR #20 merged, `main` synced back into `dev`). 16 Edge Behavior is merged into `dev` and `main` (PR #19 merged, `main` synced back into `dev`). 15 Nodes Color Toolbar is merged into `dev` and `main` (PR #18). 14 Node Editing plus the label-readability and curved-edge follow-ups are merged into `dev` and `main` (PR #17 merged). 13 Node Shape plus the pulled-forward connect increment (node connection handles + default edge style) is complete and merged to `main` via PR #16.
 
 ## Current Goal
 
-- 19 Presence Avatars & Cursors (`context/feature-specs/19-presence-avatars-cursor.md`) — show the active room's participants and live cursors inside the editor canvas, without touching the shared navbar.
+- 20 AI Sidebar Shell (`context/feature-specs/20-ai-sidebar-shell.md`) — build out the floating AI sidebar's inner UI (header, AI Architect / Specs tabs, chat empty state, composer, demo spec card) on top of the existing shell, without adding backend, Liveblocks, or AI generation logic.
 
 ## Completed
 
@@ -47,7 +47,7 @@ Update this file whenever the current phase, active feature, or implementation s
 
 ## In Progress
 
-- 19 Presence Avatars & Cursors: implemented on `feat/presence-avatars-cursor`, pending user verification before merging to `dev`.
+- 20 AI Sidebar Shell (`feat/ai-sidebar-shell`) — separating/completing the floating AI sidebar's inner UI (header, AI Architect / Specs tabs, chat empty state, composer, demo spec card). UI only: no backend, Liveblocks, or AI generation.
 
 ## Next Up
 
